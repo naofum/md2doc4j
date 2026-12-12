@@ -58,7 +58,9 @@ class Md2DocxMermaidIntegrationTest {
             String xml = doc.getDocument().xmlText();
             assertThat(xml).contains("{96DAC541-7B7A-43D3-8B79-37D633B846F1}").contains("svgBlip");
         }
-        Files.copy(output, Path.of("target", "mermaid-spike", "integration.docx"), StandardCopyOption.REPLACE_EXISTING);
+        // 目視確認用の保存先（他のテストに頼らず、ここで作る。テストの実行順は OS によって変わる）
+        Path saved = Files.createDirectories(Path.of("target", "mermaid-spike")).resolve("integration.docx");
+        Files.copy(output, saved, StandardCopyOption.REPLACE_EXISTING);
     }
 
     @Test
