@@ -65,6 +65,8 @@
                                     <mainClass>io.github.naofum.md2doc4j.cli.Md2DocxCommand</mainClass>
                                     <manifestEntries>
                                         <Multi-Release>true</Multi-Release>
+                                        <Implementation-Title>md2doc4j</Implementation-Title>
+                                        <Implementation-Version>${project.version}</Implementation-Version>
                                     </manifestEntries>
                                 </transformer>
                             </transformers>

@@ -4,7 +4,36 @@ Markdown（GitHub Flavored Markdown）を Word の `.docx` に変換する Java 
 
 > **開発中**: フェーズ5（テンプレートなしの体裁指定）まで完了しました。見出し・段落・強調・リスト・タスクリスト・引用・コード・リンク・画像・表・脚注・Alerts・HTML の一部・Mermaid 図（23 種類を確認、Word ではベクター表示）を変換でき、YAML でスタイルや図のテーマを指定できます。テンプレートは `.docx` / `.dotx` に対応し、Maven プラグインでディレクトリ単位の一括変換ができます。テンプレートがなくても、設定ファイルで用紙・余白・フォント・見出しの色と番号、ヘッダー・フッター（ページ番号）、表紙、目次、改ページを指定でき、Front Matter は文書のプロパティになります（例: [samples/layout.md](samples/layout.md) と [samples/layout.yaml](samples/layout.yaml)）。計画は [docs/PLAN.md](docs/PLAN.md)、進捗は [docs/TODO.md](docs/TODO.md) を参照してください。
 
-## 特長（予定を含む）
+## 入手
+
+**JitPack**（GitHub のタグからビルドしたもの）を利用できます。Maven Central への公開は準備中です。
+
+```xml
+<repositories>
+  <repository>
+    <id>jitpack.io</id>
+    <url>https://jitpack.io</url>
+  </repository>
+</repositories>
+
+<dependency>
+  <groupId>com.github.naofum.md2doc4j</groupId>
+  <artifactId>md2doc4j-core</artifactId>
+  <version>0.1.0</version>   <!-- タグ、コミットのハッシュ、master-SNAPSHOT -->
+</dependency>
+<!-- Mermaid を Java 内で描画する場合（Java 21 以降） -->
+<dependency>
+  <groupId>com.github.naofum.md2doc4j</groupId>
+  <artifactId>md2doc4j-mermaid-graaljs</artifactId>
+  <version>0.1.0</version>
+</dependency>
+```
+
+- JitPack のマルチモジュールでは groupId が `com.github.ユーザー名.リポジトリ名` になります（Maven プラグインも同じ groupId です）。
+- JitPack はタグをビルドするときに、pom の groupId と version を JitPack の座標に書き換えます（`jitpack.yml` と `jitpack-build.sh`）。手元で `mvn install` する場合は `io.github.naofum.md2doc4j` のままです。
+- CLI の配布 zip は GitHub Releases に添付します（`mvn package` で `md2doc4j-cli/target/md2doc4j-cli-<version>-dist.zip` ができます）。
+
+## 特長
 
 - Apache License 2.0
 - Word テンプレート（`.docx` / `.dotx`）のスタイルで体裁を整える
@@ -59,15 +88,17 @@ Md2Docx.builder()
         .convert(Path.of("README.md"), Path.of("README.docx"));
 ```
 
+依存は [入手](#入手) のとおりです。Mermaid を Java 内で描画するには `md2doc4j-mermaid-graaljs` を追加します（Java 21 以降。追加すると ServiceLoader で自動的に使われます）。
+
 ### Maven プラグイン
 
 `docs/` 以下の Markdown を `target/docx/` に変換します（既定のフェーズは `generate-resources`。`mvn md2doc4j:convert` でも実行可）。
 
 ```xml
 <plugin>
-  <groupId>io.github.naofum.md2doc4j</groupId>
+  <groupId>com.github.naofum.md2doc4j</groupId>
   <artifactId>md2doc4j-maven-plugin</artifactId>
-  <version>0.1.0-SNAPSHOT</version>
+  <version>0.1.0</version>
   <executions>
     <execution>
       <goals><goal>convert</goal></goals>
@@ -81,9 +112,9 @@ Md2Docx.builder()
   <!-- Mermaid を Java 内で描画する場合（Maven を Java 21 以降で実行） -->
   <dependencies>
     <dependency>
-      <groupId>io.github.naofum.md2doc4j</groupId>
+      <groupId>com.github.naofum.md2doc4j</groupId>
       <artifactId>md2doc4j-mermaid-graaljs</artifactId>
-      <version>0.1.0-SNAPSHOT</version>
+      <version>0.1.0</version>
     </dependency>
   </dependencies>
 </plugin>
@@ -108,8 +139,10 @@ Md2Docx.builder()
 ## ビルド
 
 ```
-mvn verify
+mvn verify        # または ./mvnw verify
 ```
+
+`mvnw` / `mvnw.cmd`（Maven Wrapper 3.9.11）も同梱しています。リリース手順は [docs/RELEASE.md](docs/RELEASE.md) を参照してください。
 
 ## モジュール
 
@@ -129,6 +162,7 @@ mvn verify
 - [docs/TODO.md](docs/TODO.md) タスク一覧
 - [docs/SPIKE-MERMAID.md](docs/SPIKE-MERMAID.md) フェーズ0: Mermaid の Java 内描画の検証結果
 - [docs/PERFORMANCE.md](docs/PERFORMANCE.md) Mermaid 描画の速度と改善内容
+- [docs/RELEASE.md](docs/RELEASE.md) リリース手順（JitPack・Maven Central）
 
 ## ライセンス
 

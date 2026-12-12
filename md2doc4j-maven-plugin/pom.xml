@@ -75,7 +75,7 @@
                         <goal>generate-resources</goal>
                     </goals>
                     <extraArtifacts>
-                        <extraArtifact>io.github.naofum.md2doc4j:md2doc4j-mermaid-graaljs:${project.version}:jar</extraArtifact>
+                        <extraArtifact>${project.groupId}:md2doc4j-mermaid-graaljs:${project.version}:jar</extraArtifact>
                     </extraArtifacts>
                 </configuration>
                 <executions>

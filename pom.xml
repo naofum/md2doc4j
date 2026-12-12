@@ -249,6 +249,23 @@
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-jar-plugin</artifactId>
                     <version>3.4.2</version>
+                    <configuration>
+                        <archive>
+                            <manifest>
+                                <addDefaultImplementationEntries>true</addDefaultImplementationEntries>
+                            </manifest>
+                        </archive>
+                    </configuration>
+                </plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-source-plugin</artifactId>
+                    <version>3.3.1</version>
+                </plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-javadoc-plugin</artifactId>
+                    <version>3.11.2</version>
                 </plugin>
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
@@ -273,6 +290,40 @@
             </plugins>
         </pluginManagement>
         <plugins>
+            <!-- ソース・Javadoc の jar（JitPack・Maven Central で配布する） -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-source-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>attach-sources</id>
+                        <goals>
+                            <goal>jar-no-fork</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-javadoc-plugin</artifactId>
+                <configuration>
+                    <doclint>none</doclint>
+                    <quiet>true</quiet>
+                    <encoding>UTF-8</encoding>
+                    <docencoding>UTF-8</docencoding>
+                    <charset>UTF-8</charset>
+                    <locale>ja</locale>
+                    <excludePackageNames>*.internal:*.internal.*</excludePackageNames>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>attach-javadocs</id>
+                        <goals>
+                            <goal>jar</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
             <!-- ソースのライセンスヘッダー: mvn license:format で追加、mvn verify で検査 -->
             <plugin>
                 <groupId>com.mycila</groupId>
@@ -288,12 +339,16 @@
                                 <include>src/test/java/**/*.java</include>
                                 <include>src/main/dist/bin/*</include>
                                 <include>js-bundle/*.mjs</include>
+                                <include>src/it/**/*.groovy</include>
+                                <include>jitpack-build.sh</include>
                             </includes>
                         </licenseSet>
                     </licenseSets>
                     <mapping>
                         <java>SLASHSTAR_STYLE</java>
                         <mjs>SLASHSTAR_STYLE</mjs>
+                        <groovy>SLASHSTAR_STYLE</groovy>
+                        <sh>SCRIPT_STYLE</sh>
                         <cmd>BATCH</cmd>
                         <md2doc4j>SCRIPT_STYLE</md2doc4j>
                     </mapping>

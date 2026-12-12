@@ -217,3 +217,13 @@
 - `cover` を指定すると、Front Matter の title（Title スタイル）、副題（Subtitle）、行（Cover Text。既定は `{author}` と `{date}`）をページの上から 4 分の 1 ほど下げて中央に並べ、次の内容を新しいページから始める。値のない行は出さない。
 - 表紙を作る場合、`page.differentFirstPage` の既定は true（表紙にヘッダー・フッターを出さない）。`frontMatter.title` より優先する。
 
+## D-040 JitPack で公開する（決定）
+
+- Maven Wrapper（3.9.11）を同梱し、`jitpack.yml` で `openjdk21` と `jitpack-build.sh` を指定する。JitPack の既定の Maven や Java 8 に依存しない。
+- JitPack のマルチモジュールは groupId が `com.github.<ユーザー>.<リポジトリ>` になる。Maven プラグインは `META-INF/maven/plugin.xml` に groupId・version を埋め込むため、ビルド前に pom の groupId を JitPack の groupId に、`versions:set` で version をタグ名に置き換える（`jitpack-build.sh`。統合テストの pom は対象外）。プラグインの `extraArtifact` は `${project.groupId}` を使う。
+- JitPack ではテストを実行しない（`install -DskipTests`。統合テストも省略される）。リリース前に手元で `mvn verify` を実行する。
+- CLI の `--version` はマニフェストの `Implementation-Version` から取る（pom の version を書き換えても表示がずれない）。
+- sources・javadoc の jar を常に生成する（JitPack の javadoc 表示と Maven Central の要件）。
+- `.gitattributes` で `mvnw` と `jitpack-build.sh` を LF に固定する（Windows でコミットしても JitPack の Linux で動く）。ライセンスヘッダーの検査に `*.sh` と `*.groovy`（統合テスト）を加える。
+- Maven Central は JitPack の後に対応する（署名・配布プラグイン・namespace の確認が別途必要。docs/RELEASE.md）。
+

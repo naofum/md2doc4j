@@ -1,0 +1,46 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+    tags: ["*"]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - name: Build and test
+        run: mvn -B -ntp verify
+      - name: Upload CLI distribution
+        uses: actions/upload-artifact@v4
+        with:
+          name: md2doc4j-cli
+          path: md2doc4j-cli/target/*-dist.zip
+          if-no-files-found: error
+
+  # Java 17 では GraalJS の描画は使えない（D-030）。CLI が動き、図をコードとして出力することを確認する
+  java17-smoke:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: actions/download-artifact@v4
+        with:
+          name: md2doc4j-cli
+          path: dist
+      - name: Run CLI on Java 17
+        run: |
+          unzip -q dist/*-dist.zip -d dist
+          sh dist/md2doc4j-*/bin/md2doc4j samples/sample.md -o dist/sample.docx
+          test -f dist/sample.docx

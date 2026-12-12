@@ -1,0 +1,20 @@
+# 改行コード: Linux（JitPack など）で実行するスクリプトは LF、Windows のスクリプトは CRLF
+* text=auto
+mvnw text eol=lf
+*.sh text eol=lf
+md2doc4j-cli/src/main/dist/bin/md2doc4j text eol=lf
+*.cmd text eol=crlf
+*.bat text eol=crlf
+
+# バイナリ
+*.docx binary
+*.dotx binary
+*.png binary
+*.jpg binary
+*.gif binary
+*.jar binary
+*.zip binary
+
+# 生成されたファイル（差分を表示しない）
+md2doc4j-mermaid-graaljs/src/main/resources/**/*.mjs linguist-generated=true -diff
+md2doc4j-mermaid-graaljs/src/main/resources/**/*.js linguist-generated=true -diff

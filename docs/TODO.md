@@ -100,3 +100,16 @@
 - [x] 表紙（`cover`）: Front Matter の title・副題・作成者・日付などを中央に並べ、次の内容を新しいページから始める。表紙にはヘッダー・フッターを出さない
 - [x] 見出しの番号付け（`headings.numbering` / `format`）: アウトライン番号を見出しスタイルに結び付ける。目次の項目（更新前）にも同じ番号
 - [x] ヘッダー・フッター（`page.header` / `footer`、左・中央・右、`{page}` / `{pages}` / `{today}` / Front Matter の値）、`page.differentFirstPage`。テンプレートのものは内容を置き換え。Word・LibreOffice で確認
+
+## リリース（JitPack → Maven Central）
+
+- [x] Maven Wrapper 3.9.11（`mvnw` / `mvnw.cmd` / `.mvn/wrapper`）を同梱
+- [x] JitPack 対応（`jitpack.yml`、`jitpack-build.sh`: groupId を `com.github.naofum.md2doc4j` に、version をタグ名に書き換えて `mvnw install -DskipTests`）
+- [x] sources・javadoc の jar を常に生成（JitPack の javadoc 表示、Maven Central の要件）
+- [x] CLI の `--version` をマニフェストの `Implementation-Version` から表示
+- [x] `.gitattributes`（`mvnw`・`*.sh` は LF、`*.cmd` は CRLF）、ライセンスヘッダーの検査に `*.sh` と統合テストの `*.groovy` を追加
+- [x] Linux（WSL Ubuntu、JDK 21、Maven 3.9.11）で JitPack と同じ条件のビルド（47 秒、16 jar）と、JitPack 座標でのライブラリ・Maven プラグイン・CLI の動作確認（Mermaid の PNG + SVG を含む）
+- [ ] GitHub にリポジトリ `naofum/md2doc4j` を作成して push し、タグ `0.1.0` を JitPack でビルド
+- [ ] GitHub Release に CLI の配布 zip を添付
+- [ ] GitHub Actions で `mvn verify`（タグ push 時はリリースも）※ワークフロー `.github/workflows/build.yml` は追加済み（未実行）
+- [ ] Maven Central: namespace `io.github.naofum` の確認、GPG 署名、リリース用プロファイル、配布（[RELEASE.md](RELEASE.md)）

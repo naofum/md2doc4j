@@ -34,9 +34,19 @@ import java.util.concurrent.Callable;
  *
  * <p>終了コード: 0 = 成功、1 = 変換失敗、2 = 引数誤り。</p>
  */
-@Command(name = "md2doc4j", mixinStandardHelpOptions = true, version = "md2doc4j 0.1.0-SNAPSHOT",
+@Command(name = "md2doc4j", mixinStandardHelpOptions = true, versionProvider = Md2DocxCommand.Version.class,
         description = "Converts Markdown (GFM) files to Word docx.")
 public final class Md2DocxCommand implements Callable<Integer> {
+
+    /** jar のマニフェストの Implementation-Version（IDE などで実行した場合は "development"）。 */
+    static final class Version implements CommandLine.IVersionProvider {
+        @Override
+        public String[] getVersion() {
+            String version = Md2DocxCommand.class.getPackage().getImplementationVersion();
+            return new String[] {"md2doc4j " + (version != null ? version : "development"),
+                    "Java " + System.getProperty("java.version") + " (" + System.getProperty("java.vendor") + ")"};
+        }
+    }
 
     static final int EXIT_OK = 0;
     static final int EXIT_FAILURE = 1;
