@@ -1,0 +1,24 @@
+# テンプレートを使わない体裁指定の例（samples/layout.md 用）
+# bin\md2doc4j.cmd samples\layout.md -c samples\layout.yaml
+
+page:
+  size: A4
+  orientation: portrait
+  margin: { top: 20mm, bottom: 20mm, left: 25mm, right: 20mm }
+  breakBeforeHeading: 1        # 見出し 1 の前で改ページ
+
+fonts:
+  body: { latin: "Century", eastAsia: "ＭＳ 明朝", size: 10.5pt }
+  heading: { latin: "Arial", eastAsia: "ＭＳ ゴシック", color: "1F3864" }
+  heading1: { size: 16pt }
+  code: { latin: "Consolas", eastAsia: "ＭＳ ゴシック", size: 9pt }
+
+toc:
+  title: 目次
+  depth: 2
+
+frontMatter:
+  title: true                  # Front Matter の title を表題として先頭に出力
+
+alerts:
+  labels: { note: 補足, tip: ヒント, important: 重要, warning: 警告, caution: 注意 }

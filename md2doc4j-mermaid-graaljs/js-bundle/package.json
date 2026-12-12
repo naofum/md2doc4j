@@ -1,0 +1,17 @@
+{
+  "name": "md2doc4j-mermaid-bundle",
+  "private": true,
+  "description": "Builds the mermaid.js bundle executed on GraalJS by md2doc4j-mermaid-graaljs",
+  "type": "module",
+  "scripts": {
+    "bundle": "node bundle.mjs",
+    "licenses": "node licenses.mjs"
+  },
+  "dependencies": {
+    "linkedom": "0.18.15",
+    "mermaid": "12.4.1"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12"
+  }
+}

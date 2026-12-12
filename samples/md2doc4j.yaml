@@ -1,0 +1,50 @@
+# md2doc4j の設定ファイルの例
+#   md2doc4j README.md -o README.docx --template template.docx --config md2doc4j.yaml
+
+# Markdown の要素 → テンプレートの Word スタイル（styleId または表示名）
+# 指定しない要素は、テンプレートの同じ名前のスタイル、なければ内蔵スタイルを使う
+styles:
+  heading1: heading 1
+  # code: Source Code
+  # table: Grid Table 4 - Accent 1
+  # quote: Quote
+
+# > [!NOTE] などの見出しに表示する文字（既定は GitHub と同じ英語）
+alerts:
+  labels:
+    note: 補足
+    tip: ヒント
+    important: 重要
+    warning: 警告
+    caution: 注意
+
+links:
+  # 他の .md への相対リンクを .docx へのリンクにする
+  markdownToDocx: false
+
+# Mermaid 図の設定
+diagram:
+  theme: default          # default / neutral / forest / dark / base
+  # fontFamily: "Meiryo, sans-serif"   # Linux などでは導入済みの日本語フォントを指定する
+  # fontSize: 16
+  svg: true               # PNG に加えて SVG も埋め込む（Word 2016 以降でベクター表示）
+
+# 用紙・余白・文字（テンプレートを指定した場合も、書いた項目だけ上書きする）。詳しい例は samples/layout.yaml
+# page:
+#   size: A4              # A3 / A4 / A5 / B4 / B5（JIS）/ Letter / Legal / "210mm x 297mm"
+#   orientation: portrait
+#   margin: { top: 25mm, bottom: 25mm, left: 20mm, right: 20mm }
+#   breakBeforeHeading: 1 # 見出し 1 の前で改ページ
+# fonts:
+#   body: { latin: Century, eastAsia: ＭＳ 明朝, size: 10.5pt }
+#   heading: { family: Meiryo, color: 1F4E79 }
+
+# 目次（Markdown の [TOC] / [[_TOC_]] / <!-- toc --> の位置に入る）
+toc:
+  title: 目次
+  depth: 3
+
+# Front Matter（文書の先頭の --- で囲んだ YAML）
+frontMatter:
+  properties: true        # title / author / keywords などを文書のプロパティにする
+  title: false            # title を表題として先頭に出力する

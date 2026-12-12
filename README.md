@@ -1,0 +1,135 @@
+# md2doc4j
+
+Markdown（GitHub Flavored Markdown）を Word の `.docx` に変換する Java ライブラリ / CLI / Maven プラグインです。
+
+> **開発中**: フェーズ5（テンプレートなしの体裁指定）まで完了しました。見出し・段落・強調・リスト・タスクリスト・引用・コード・リンク・画像・表・脚注・Alerts・HTML の一部・Mermaid 図（23 種類を確認、Word ではベクター表示）を変換でき、YAML でスタイルや図のテーマを指定できます。テンプレートは `.docx` / `.dotx` に対応し、Maven プラグインでディレクトリ単位の一括変換ができます。テンプレートがなくても、設定ファイルで用紙・余白・フォント・見出しの色、目次、改ページを指定でき、Front Matter は文書のプロパティになります（例: [samples/layout.md](samples/layout.md) と [samples/layout.yaml](samples/layout.yaml)）。計画は [docs/PLAN.md](docs/PLAN.md)、進捗は [docs/TODO.md](docs/TODO.md) を参照してください。
+
+## 特長（予定を含む）
+
+- Apache License 2.0
+- Word テンプレート（`.docx` / `.dotx`）のスタイルで体裁を整える
+- テンプレートなしでも YAML で体裁を指定できる
+- Mermaid 図を Java 内で描画して埋め込む（描画エンジンは差し替え可能）
+- GitHub スタイル: 表、タスクリスト、取り消し線、自動リンク、脚注、Alerts
+
+## 動作環境
+
+- Java 17 以降（Mermaid の Java 内描画モジュールは Java 21 以降。Java 17 では mermaid-cli `mmdc` を導入すると Mermaid を描画できる）
+- Maven 3.9 以降（ビルド時）
+- Linux などで図に日本語を使う場合は、日本語フォントを導入し、設定ファイルの `diagram.fontFamily` で指定する
+
+### mermaid-cli（mmdc）を使う場合
+
+```
+npm install -g @mermaid-js/mermaid-cli
+npx puppeteer browsers install chrome-headless-shell     # ヘッドレスブラウザ
+```
+
+ブラウザを別の場所に置いた場合や、mmdc が期待する版と異なる場合は、実行ファイルを指定します。
+
+```
+set MD2DOC4J_MMDC_BROWSER=C:\path\to\chrome-headless-shell.exe      (または -Dmd2doc4j.mmdc.browser=...)
+set JAVA_OPTS=-XX:TieredStopAtLevel=1 -Dmd2doc4j.mmdc.command=C:\path\to\mmdc.cmd   (mmdc が PATH にない場合)
+bin\md2doc4j.cmd README.md --diagram-renderer mmdc
+```
+
+## 使い方
+
+### CLI
+
+配布 zip（`md2doc4j-cli/target/md2doc4j-cli-<version>-dist.zip`）を展開して使います。
+
+```
+bin/md2doc4j README.md -o README.docx --template template.dotx
+bin\md2doc4j.cmd README.md -o README.docx          (Windows)
+```
+
+主なオプション: `-o/--output`、`-t/--template`、`-c/--config`（YAML 設定。例: [samples/md2doc4j.yaml](samples/md2doc4j.yaml)）、`--md-links-to-docx`、`--diagram-renderer graaljs|mmdc|none`、`--diagram-cache <dir>`、`--strict`。
+終了コードは 0 = 成功、1 = 変換失敗、2 = 引数誤り。
+
+起動スクリプトは Mermaid の描画を速くするため `-XX:TieredStopAtLevel=1` を指定します（`JAVA_OPTS` で変更可）。
+`java -jar lib/md2doc4j-cli.jar ...` でも実行できますが、図を含む文書では遅くなります（[docs/PERFORMANCE.md](docs/PERFORMANCE.md)）。
+
+### ライブラリ
+
+```java
+Md2Docx.builder()
+        .template(Path.of("template.docx"))
+        .build()
+        .convert(Path.of("README.md"), Path.of("README.docx"));
+```
+
+### Maven プラグイン
+
+`docs/` 以下の Markdown を `target/docx/` に変換します（既定のフェーズは `generate-resources`。`mvn md2doc4j:convert` でも実行可）。
+
+```xml
+<plugin>
+  <groupId>io.github.naofum.md2doc4j</groupId>
+  <artifactId>md2doc4j-maven-plugin</artifactId>
+  <version>0.1.0-SNAPSHOT</version>
+  <executions>
+    <execution>
+      <goals><goal>convert</goal></goals>
+      <configuration>
+        <template>${project.basedir}/template.dotx</template>   <!-- .docx / .dotx -->
+        <config>${project.basedir}/md2doc4j.yaml</config>
+        <excludes><exclude>**/draft-*.md</exclude></excludes>
+      </configuration>
+    </execution>
+  </executions>
+  <!-- Mermaid を Java 内で描画する場合（Maven を Java 21 以降で実行） -->
+  <dependencies>
+    <dependency>
+      <groupId>io.github.naofum.md2doc4j</groupId>
+      <artifactId>md2doc4j-mermaid-graaljs</artifactId>
+      <version>0.1.0-SNAPSHOT</version>
+    </dependency>
+  </dependencies>
+</plugin>
+```
+
+| パラメーター | プロパティ | 既定値 |
+|---|---|---|
+| `sourceDirectory` | `md2doc4j.sourceDirectory` | `${project.basedir}/docs` |
+| `includes` / `excludes` | | `**/*.md` / なし |
+| `outputDirectory` | `md2doc4j.outputDirectory` | `${project.build.directory}/docx` |
+| `template` | `md2doc4j.template` | なし（内蔵テンプレート） |
+| `config` | `md2doc4j.config` | なし |
+| `markdownLinksToDocx` | `md2doc4j.markdownLinksToDocx` | `true` |
+| `diagramRenderer` | `md2doc4j.diagramRenderer` | 自動（graaljs → mmdc） |
+| `diagramCacheDirectory` | `md2doc4j.diagramCacheDirectory` | `${project.build.directory}/md2doc4j-cache` |
+| `strict` | `md2doc4j.strict` | `false` |
+| `skip` | `md2doc4j.skip` | `false` |
+
+- GraalJS を追加しない場合や Java 17 で実行した場合は、mmdc があれば mmdc で描画し、なければ図をコードとして出力して警告します。
+- 図が多い場合は `.mvn/jvm.config`（または `MAVEN_OPTS`）に `-XX:TieredStopAtLevel=1` を書くと描画が速くなります（図 1 つのビルドで約 9.6 → 6.4 秒。[docs/PERFORMANCE.md](docs/PERFORMANCE.md)）。描画結果はキャッシュされ、変更のない図は次回描画し直しません。
+
+## ビルド
+
+```
+mvn verify
+```
+
+## モジュール
+
+| モジュール | 内容 |
+|---|---|
+| `md2doc4j-core` | 変換ライブラリ本体 |
+| `md2doc4j-mermaid-graaljs` | Mermaid 描画（GraalJS、Java 内完結） |
+| `md2doc4j-mermaid-cli` | Mermaid 描画（mermaid-cli `mmdc` を利用） |
+| `md2doc4j-cli` | コマンドライン |
+| `md2doc4j-maven-plugin` | Maven プラグイン |
+
+## ドキュメント
+
+- [docs/PLAN.md](docs/PLAN.md) 開発計画
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) アーキテクチャ・API・設定ファイル案
+- [docs/DECISIONS.md](docs/DECISIONS.md) 設計判断の記録
+- [docs/TODO.md](docs/TODO.md) タスク一覧
+- [docs/SPIKE-MERMAID.md](docs/SPIKE-MERMAID.md) フェーズ0: Mermaid の Java 内描画の検証結果
+- [docs/PERFORMANCE.md](docs/PERFORMANCE.md) Mermaid 描画の速度と改善内容
+
+## ライセンス
+
+[Apache License 2.0](LICENSE)

@@ -1,0 +1,15 @@
+target/
+*.class
+*.log
+.idea/
+*.iml
+.vscode/
+.settings/
+.project
+.classpath
+~$*.docx
+/workplace/
+md2doc4j-mermaid-graaljs/js-bundle/node_modules/
+md2doc4j-mermaid-graaljs/js-bundle/meta.json
+md2doc4j-mermaid-graaljs/js-bundle/out/
+/chrome-headless-shell/

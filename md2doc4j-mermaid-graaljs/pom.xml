@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>io.github.naofum.md2doc4j</groupId>
+        <artifactId>md2doc4j-parent</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>md2doc4j-mermaid-graaljs</artifactId>
+    <name>md2doc4j-mermaid-graaljs</name>
+    <description>Mermaid diagram renderer for md2doc4j running mermaid.js on GraalJS (pure Java, no Node.js)</description>
+
+    <properties>
+        <!-- GraalJS (Polyglot 25.x) は JDK 21 以降が必要（DECISIONS.md D-004） -->
+        <maven.compiler.release>21</maven.compiler.release>
+    </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>io.github.naofum.md2doc4j</groupId>
+            <artifactId>md2doc4j-core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.graalvm.polyglot</groupId>
+            <artifactId>polyglot</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.graalvm.polyglot</groupId>
+            <artifactId>js-community</artifactId>
+            <type>pom</type>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.xmlgraphics</groupId>
+            <artifactId>batik-transcoder</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.xmlgraphics</groupId>
+            <artifactId>batik-codec</artifactId>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <configuration>
+                    <!-- Truffle 内部の assert が mermaid.js 実行中に失敗するため、GraalVM のパッケージでは無効にする -->
+                    <argLine>-ea -da:com.oracle... -da:org.graalvm...</argLine>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>
