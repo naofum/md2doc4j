@@ -2,7 +2,7 @@
 
 Markdown（GitHub Flavored Markdown）を Word の `.docx` に変換する Java ライブラリ / CLI / Maven プラグインです。
 
-> **開発中**: フェーズ5（テンプレートなしの体裁指定）まで完了しました。見出し・段落・強調・リスト・タスクリスト・引用・コード・リンク・画像・表・脚注・Alerts・HTML の一部・Mermaid 図（23 種類を確認、Word ではベクター表示）を変換でき、YAML でスタイルや図のテーマを指定できます。テンプレートは `.docx` / `.dotx` に対応し、Maven プラグインでディレクトリ単位の一括変換ができます。テンプレートがなくても、設定ファイルで用紙・余白・フォント・見出しの色、目次、改ページを指定でき、Front Matter は文書のプロパティになります（例: [samples/layout.md](samples/layout.md) と [samples/layout.yaml](samples/layout.yaml)）。計画は [docs/PLAN.md](docs/PLAN.md)、進捗は [docs/TODO.md](docs/TODO.md) を参照してください。
+> **開発中**: フェーズ5（テンプレートなしの体裁指定）まで完了しました。見出し・段落・強調・リスト・タスクリスト・引用・コード・リンク・画像・表・脚注・Alerts・HTML の一部・Mermaid 図（23 種類を確認、Word ではベクター表示）を変換でき、YAML でスタイルや図のテーマを指定できます。テンプレートは `.docx` / `.dotx` に対応し、Maven プラグインでディレクトリ単位の一括変換ができます。テンプレートがなくても、設定ファイルで用紙・余白・フォント・見出しの色と番号、ヘッダー・フッター（ページ番号）、表紙、目次、改ページを指定でき、Front Matter は文書のプロパティになります（例: [samples/layout.md](samples/layout.md) と [samples/layout.yaml](samples/layout.yaml)）。計画は [docs/PLAN.md](docs/PLAN.md)、進捗は [docs/TODO.md](docs/TODO.md) を参照してください。
 
 ## 特長（予定を含む）
 

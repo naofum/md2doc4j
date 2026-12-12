@@ -25,6 +25,7 @@ import io.github.naofum.md2doc4j.internal.MarkdownParsers;
 import io.github.naofum.md2doc4j.internal.RenderOptions;
 import io.github.naofum.md2doc4j.internal.StyleResolver;
 import io.github.naofum.md2doc4j.internal.TemplateLoader;
+import io.github.naofum.md2doc4j.internal.TextTemplate;
 import io.github.naofum.md2doc4j.spi.DiagramRenderer;
 import org.apache.poi.xwpf.usermodel.XWPFDocument;
 import org.commonmark.node.Node;
@@ -34,8 +35,10 @@ import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 /**
@@ -129,12 +132,14 @@ public final class Md2Docx {
             // 描画エンジンの読み込み（数秒かかることがある）を、テンプレートの読み込みや本文の生成と並行して進める
             renderer.prepare();
         }
+        Map<String, String> values = TextTemplate.values(frontMatter.data(), LocalDate.now().toString());
         RenderOptions options = new RenderOptions(config.styleOverrides(), config::alertLabel,
                 config.markdownLinksToDocx(), config.embedSvg(), config.diagramOptions(), config.tocOptions(),
-                config.pageBreakBeforeHeading(), config.frontMatterTitle() ? frontMatter.title() : null);
+                config.pageBreakBeforeHeading(), config.frontMatterTitle() ? frontMatter.title() : null,
+                config.coverOptions(values, warnings), config.headingNumbers());
         try (XWPFDocument document = TemplateLoader.load(template, warnings)) {
             DocumentFormatter.apply(document, config.formatOptions(),
-                    new StyleResolver(document, config.styleOverrides()));
+                    new StyleResolver(document, config.styleOverrides()), values, warnings);
             if (config.frontMatterProperties()) {
                 frontMatter.applyTo(document, warnings);
             }

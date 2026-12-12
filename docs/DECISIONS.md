@@ -201,3 +201,19 @@
 - `\newpage` / `\pagebreak`（pandoc と同じ）、`<!-- pagebreak -->`、HTML の CSS `page-break-before|after` / `break-before|after`、`page.breakBeforeHeading`。
 - 次のブロックの段落に `pageBreakBefore` を付ける（空の段落を作らない）。次が表の場合は表の段落には効かないため、小さな段落を前に置く。文書の先頭では改ページしない。
 
+## D-037 見出しの番号は Word のアウトライン番号にする（決定）
+
+- 番号の文字を見出しに書き込まず、マルチレベルの番号定義（`pStyle` で見出しスタイルに結び付け、番号の後は空白）を作り、見出しスタイルの `numPr` で参照する。Word で見出しを追加・移動しても番号が付け直される。
+- 書式は Word の lvlText と同じ（`%1.` / `%1.%2` / `第%1章` など）。既定は `%1.`、`%1.%2`、`%1.%2.%3` …。
+- 目次の見出し（見出し 1 が元）は番号を打ち消す（numId 0）。更新前の目次の項目にも、見出しを数えて同じ番号を付ける。
+
+## D-038 ヘッダー・フッターは置き換えの書式で指定する（決定）
+
+- `page.header` / `page.footer` は文字（中央揃え）または `{left, center, right}`（本文の幅に合わせた中央・右のタブ）。`{page}` / `{pages}` は PAGE / NUMPAGES フィールド、`{today}` は変換日、その他は Front Matter の値（値がなければ空にして警告）。
+- テンプレートに既定のヘッダー・フッターがあれば内容を置き換える。`page.differentFirstPage: true` で 1 ページ目を空にする（`titlePg`）。
+
+## D-039 表紙（決定）
+
+- `cover` を指定すると、Front Matter の title（Title スタイル）、副題（Subtitle）、行（Cover Text。既定は `{author}` と `{date}`）をページの上から 4 分の 1 ほど下げて中央に並べ、次の内容を新しいページから始める。値のない行は出さない。
+- 表紙を作る場合、`page.differentFirstPage` の既定は true（表紙にヘッダー・フッターを出さない）。`frontMatter.title` より優先する。
+

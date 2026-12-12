@@ -55,10 +55,21 @@ public final class DocumentFormatter {
     }
 
     public static void apply(XWPFDocument document, FormatOptions options, StyleResolver styles) {
+        apply(document, options, styles, Map.of(), new ArrayList<>());
+    }
+
+    /**
+     * @param values   ヘッダー・フッターの置き換えに使う値（{@link TextTemplate#values}）
+     * @param warnings 警告の格納先
+     */
+    public static void apply(XWPFDocument document, FormatOptions options, StyleResolver styles,
+                             Map<String, String> values, List<String> warnings) {
         applyPage(document, options);
         if (!options.fonts().isEmpty()) {
             applyFonts(document, options.fonts(), styles);
         }
+        HeadingNumbering.apply(document, styles, options.headingNumbers());
+        HeaderFooterWriter.apply(document, options, styles, values, warnings);
     }
 
     private static void applyPage(XWPFDocument document, FormatOptions options) {

@@ -76,6 +76,14 @@ public final class StyleResolver {
     public static final String TITLE = "Title";
     /** 目次の見出し */
     public static final String TOC_HEADING = "TOCHeading";
+    /** 副題（表紙） */
+    public static final String SUBTITLE = "Subtitle";
+    /** 表紙の文字（作成者・日付など） */
+    public static final String COVER_TEXT = "CoverText";
+    /** ヘッダー */
+    public static final String HEADER = "Header";
+    /** フッター */
+    public static final String FOOTER = "Footer";
 
     /** 設定ファイルで使える別名（小文字）→ 内蔵 styleId */
     private static final Map<String, String> ALIASES = Map.ofEntries(
@@ -97,7 +105,10 @@ public final class StyleResolver {
             Map.entry("kbd", KEYBOARD_CHAR), Map.entry("keyboardchar", KEYBOARD_CHAR),
             Map.entry("alertnote", "AlertNote"), Map.entry("alerttip", "AlertTip"),
             Map.entry("alertimportant", "AlertImportant"), Map.entry("alertwarning", "AlertWarning"),
-            Map.entry("alertcaution", "AlertCaution"));
+            Map.entry("alertcaution", "AlertCaution"),
+            Map.entry("title", TITLE), Map.entry("subtitle", "Subtitle"), Map.entry("cover", "CoverText"),
+            Map.entry("covertext", "CoverText"), Map.entry("header", "Header"), Map.entry("footer", "Footer"),
+            Map.entry("toc", "TOC1"), Map.entry("tocheading", "TOCHeading"));
 
     private static final String DEFAULT_STYLES = "default-styles.xml";
     private static final CTStyles DEFAULTS = loadDefaults();

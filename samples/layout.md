@@ -1,5 +1,6 @@
 ---
 title: md2doc4j 体裁指定のサンプル
+subtitle: テンプレートを使わない文書
 author: [山田 太郎, 佐藤 花子]
 keywords: [Markdown, Word]
 date: 2026-12-12

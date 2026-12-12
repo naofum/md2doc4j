@@ -19,6 +19,7 @@ import io.github.naofum.md2doc4j.internal.FormatOptions;
 import io.github.naofum.md2doc4j.internal.Lengths;
 import io.github.naofum.md2doc4j.internal.RenderOptions;
 import io.github.naofum.md2doc4j.internal.StyleResolver;
+import io.github.naofum.md2doc4j.internal.TextTemplate;
 import io.github.naofum.md2doc4j.spi.DiagramRequest;
 import org.snakeyaml.engine.v2.api.Load;
 import org.snakeyaml.engine.v2.api.LoadSettings;
@@ -61,6 +62,15 @@ import java.util.Set;
  *   orientation: portrait # portrait / landscape
  *   margin: { top: 25mm, bottom: 25mm, left: 20mm, right: 20mm }   # または margin: 20mm
  *   breakBeforeHeading: 1 # 見出し 1 の前で改ページ（0 でしない）
+ *   header: { left: "{title}", right: "{docNumber}" }  # 文字だけなら中央揃え
+ *   footer: "{page} / {pages}"   # {page} {pages} {today}、その他は Front Matter の値
+ *   differentFirstPage: true     # 1 ページ目にヘッダー・フッターを出さない
+ * headings:
+ *   numbering: 3          # 見出し 1〜3 に番号
+ *   format: ["第%1章", "%1.%2", "%1.%2.%3"]
+ * cover:                  # 表紙（cover: true でも可）
+ *   subtitle: "{subtitle}"
+ *   lines: ["{author}", "{date}"]
  * fonts:                  # body / heading（表題と見出し 1〜6）/ styles と同じキー
  *   body: { latin: Century, eastAsia: ＭＳ 明朝, size: 10.5pt }
  *   heading: { family: Meiryo, color: 1F4E79 }
@@ -87,11 +97,16 @@ public final class Md2DocxConfig {
     private static final Map<String, String> DEFAULT_ALERT_LABELS = Map.of(
             "note", "Note", "tip", "Tip", "important", "Important", "warning", "Warning", "caution", "Caution");
     private static final Set<String> TOP_LEVEL_KEYS = Set.of(
-            "styles", "alerts", "links", "diagram", "page", "fonts", "toc", "frontMatter");
+            "styles", "alerts", "links", "diagram", "page", "fonts", "toc", "frontMatter", "headings", "cover");
     private static final Set<String> DIAGRAM_KEYS = Set.of(
             DiagramRequest.THEME, DiagramRequest.FONT_FAMILY, DiagramRequest.FONT_SIZE, "svg");
     private static final Set<String> THEMES = Set.of("default", "neutral", "forest", "dark", "base");
-    private static final Set<String> PAGE_KEYS = Set.of("size", "orientation", "margin", "breakBeforeHeading");
+    private static final Set<String> PAGE_KEYS = Set.of("size", "orientation", "margin", "breakBeforeHeading",
+            "header", "footer", "differentFirstPage");
+    private static final Set<String> HEADER_FOOTER_KEYS = Set.of("left", "center", "right");
+    private static final Set<String> HEADINGS_KEYS = Set.of("numbering", "format");
+    private static final Set<String> COVER_KEYS = Set.of("subtitle", "lines");
+    private static final List<String> DEFAULT_COVER_LINES = List.of("{author}", "{date}");
     private static final Set<String> MARGIN_KEYS = Set.of("top", "bottom", "left", "right", "header", "footer");
     private static final Set<String> FONT_KEYS = Set.of("latin", "eastAsia", "family", "size", "color", "bold");
     private static final Set<String> TOC_KEYS = Set.of("title", "depth", "atStart", "updateOnOpen");
@@ -110,6 +125,13 @@ public final class Md2DocxConfig {
     private final int pageBreakBeforeHeading;
     private final boolean frontMatterProperties;
     private final boolean frontMatterTitle;
+    private final List<String> headingNumbers;
+    private final FormatOptions.HeaderFooter header;
+    private final FormatOptions.HeaderFooter footer;
+    private final Boolean differentFirstPage;
+    private final boolean cover;
+    private final String coverSubtitle;
+    private final List<String> coverLines;
     private final List<String> warnings;
 
     private Md2DocxConfig(Builder builder) {
@@ -129,6 +151,13 @@ public final class Md2DocxConfig {
         this.pageBreakBeforeHeading = builder.pageBreakBeforeHeading;
         this.frontMatterProperties = builder.frontMatterProperties;
         this.frontMatterTitle = builder.frontMatterTitle;
+        this.headingNumbers = List.copyOf(builder.headingNumbers);
+        this.header = builder.header;
+        this.footer = builder.footer;
+        this.differentFirstPage = builder.differentFirstPage;
+        this.cover = builder.cover;
+        this.coverSubtitle = builder.coverSubtitle;
+        this.coverLines = List.copyOf(builder.coverLines);
         this.warnings = List.copyOf(builder.warnings);
     }
 
@@ -260,7 +289,67 @@ public final class Md2DocxConfig {
                 builder.frontMatterTitle(bool(fm.get("title"), source + ": frontMatter.title"));
             }
         }
+        if (top.get("headings") != null) {
+            parseHeadings(map(top.get("headings"), source + ": headings"), builder, source + ": headings");
+        }
+        Object cover = top.get("cover");
+        if (cover instanceof Boolean b) {
+            builder.cover(b);
+        } else if (cover != null) {
+            Map<String, Object> c = map(cover, source + ": cover");
+            unknownKeys(c, COVER_KEYS, builder, source + ": cover");
+            String subtitle = c.containsKey("subtitle")
+                    ? (c.get("subtitle") == null ? null : string(c.get("subtitle"), source + ": cover.subtitle"))
+                    : builder.coverSubtitle;
+            List<String> lines = c.containsKey("lines") ? strings(c.get("lines"), source + ": cover.lines")
+                    : builder.coverLines;
+            builder.cover(subtitle, lines);
+        }
         return builder.build();
+    }
+
+    private static void parseHeadings(Map<String, Object> headings, Builder builder, String where)
+            throws Md2DocxException {
+        unknownKeys(headings, HEADINGS_KEYS, builder, where);
+        Object numbering = headings.get("numbering");
+        int depth = 0;
+        if (numbering instanceof Boolean b) {
+            depth = b ? 3 : 0;
+        } else if (numbering != null) {
+            depth = integer(numbering, 0, 6, where + ".numbering");
+        }
+        List<String> formats = headings.get("format") == null ? List.of()
+                : strings(headings.get("format"), where + ".format");
+        if (depth == 0 && !formats.isEmpty() && numbering == null) {
+            depth = Math.min(6, formats.size());
+        }
+        builder.headingNumbering(depth, formats);
+    }
+
+    /** ヘッダー・フッター: 文字（中央）または {@code {left, center, right}}。 */
+    private static String[] parseHeaderFooter(Object value, Builder builder, String where) throws Md2DocxException {
+        if (value instanceof Map<?, ?>) {
+            Map<String, Object> m = map(value, where);
+            unknownKeys(m, HEADER_FOOTER_KEYS, builder, where);
+            String[] parts = new String[3];
+            int i = 0;
+            for (String key : List.of("left", "center", "right")) {
+                parts[i++] = m.get(key) == null ? null : string(m.get(key), where + "." + key);
+            }
+            return parts;
+        }
+        return new String[] {null, string(value, where), null};
+    }
+
+    private static List<String> strings(Object value, String where) throws Md2DocxException {
+        if (value instanceof List<?> list) {
+            List<String> result = new ArrayList<>();
+            for (Object item : list) {
+                result.add(string(item, where));
+            }
+            return result;
+        }
+        return List.of(string(value, where));
     }
 
     private static void parsePage(Map<String, Object> page, Builder builder, String where) throws Md2DocxException {
@@ -291,6 +380,17 @@ public final class Md2DocxConfig {
             Object value = page.get("breakBeforeHeading");
             builder.pageBreakBeforeHeading(Boolean.FALSE.equals(value) ? 0
                     : integer(value, 0, 6, where + ".breakBeforeHeading"));
+        }
+        if (page.get("header") != null) {
+            String[] h = parseHeaderFooter(page.get("header"), builder, where + ".header");
+            builder.header(h[0], h[1], h[2]);
+        }
+        if (page.get("footer") != null) {
+            String[] f = parseHeaderFooter(page.get("footer"), builder, where + ".footer");
+            builder.footer(f[0], f[1], f[2]);
+        }
+        if (page.get("differentFirstPage") != null) {
+            builder.differentFirstPage(bool(page.get("differentFirstPage"), where + ".differentFirstPage"));
         }
     }
 
@@ -400,7 +500,43 @@ public final class Md2DocxConfig {
         Map<String, FormatOptions.FontSpec> specs = new LinkedHashMap<>();
         fonts.forEach((target, f) -> specs.put(target,
                 new FormatOptions.FontSpec(f.latin(), f.eastAsia(), f.size(), f.color(), f.bold())));
-        return new FormatOptions(paper == null ? null : paper.clone(), landscape, margins, specs);
+        Boolean firstPage = differentFirstPage != null ? differentFirstPage : cover ? Boolean.TRUE : null;
+        return new FormatOptions(paper == null ? null : paper.clone(), landscape, margins, specs, header, footer,
+                firstPage, headingNumbers);
+    }
+
+    /** 見出しの番号の書式（レベル 1 から順。空なら番号を付けない）。 */
+    public List<String> headingNumbers() {
+        return headingNumbers;
+    }
+
+    /** 表紙を作るか（既定 {@code false}）。 */
+    public boolean cover() {
+        return cover;
+    }
+
+    /**
+     * 表紙の内容。表題は Front Matter の {@code title}、副題・行は {@code {name}} を Front Matter の値で置き換える
+     * （値のない行は出さない）。
+     */
+    RenderOptions.Cover coverOptions(Map<String, String> values, List<String> warnings) {
+        if (!cover) {
+            return null;
+        }
+        String title = values.get("title");
+        if (title == null || title.isBlank()) {
+            warnings.add("Cover: no title in the front matter");
+            title = null;
+        }
+        String subtitle = coverSubtitle == null ? null : TextTemplate.expandText(coverSubtitle, values);
+        List<String> lines = new ArrayList<>();
+        for (String line : coverLines) {
+            String text = TextTemplate.expandText(line, values);
+            if (text != null) {
+                lines.add(text);
+            }
+        }
+        return new RenderOptions.Cover(title, subtitle, lines);
     }
 
     /** 目次の設定。 */
@@ -452,6 +588,13 @@ public final class Md2DocxConfig {
         builder.pageBreakBeforeHeading = pageBreakBeforeHeading;
         builder.frontMatterProperties = frontMatterProperties;
         builder.frontMatterTitle = frontMatterTitle;
+        builder.headingNumbers.addAll(headingNumbers);
+        builder.header = header;
+        builder.footer = footer;
+        builder.differentFirstPage = differentFirstPage;
+        builder.cover = cover;
+        builder.coverSubtitle = coverSubtitle;
+        builder.coverLines = new ArrayList<>(coverLines);
         builder.warnings.addAll(warnings);
         return builder;
     }
@@ -512,9 +655,75 @@ public final class Md2DocxConfig {
         private int pageBreakBeforeHeading;
         private boolean frontMatterProperties = true;
         private boolean frontMatterTitle;
+        private final List<String> headingNumbers = new ArrayList<>();
+        private FormatOptions.HeaderFooter header;
+        private FormatOptions.HeaderFooter footer;
+        private Boolean differentFirstPage;
+        private boolean cover;
+        private String coverSubtitle = "{subtitle}";
+        private List<String> coverLines = new ArrayList<>(DEFAULT_COVER_LINES);
         private final List<String> warnings = new ArrayList<>();
 
         private Builder() {
+        }
+
+        /**
+         * 見出しに番号を付ける。
+         *
+         * @param depth   番号を付ける見出しのレベル（0 なら付けない）
+         * @param formats レベル 1 から順の書式（{@code %1} がレベル 1 の番号。例: {@code "第%1章"}, {@code "%1.%2"}）。
+         *                足りないレベルは {@code %1.} / {@code %1.%2} / {@code %1.%2.%3} … で補う
+         */
+        public Builder headingNumbering(int depth, List<String> formats) {
+            if (depth < 0 || depth > 6) {
+                throw new IllegalArgumentException("heading numbering depth must be 0 to 6: " + depth);
+            }
+            List<String> defaults = FormatOptions.defaultHeadingNumbers(depth);
+            headingNumbers.clear();
+            for (int i = 0; i < depth; i++) {
+                headingNumbers.add(i < formats.size() ? formats.get(i) : defaults.get(i));
+            }
+            return this;
+        }
+
+        /**
+         * ヘッダー。{@code {page}}（ページ番号）、{@code {pages}}（総ページ数）、{@code {today}}、
+         * Front Matter のキー（{@code {title}} など）を使える。{@code null} の位置は空。中央だけなら中央揃え。
+         */
+        public Builder header(String left, String center, String right) {
+            this.header = new FormatOptions.HeaderFooter(left, center, right);
+            return this;
+        }
+
+        /** フッター（{@link #header} と同じ書き方）。 */
+        public Builder footer(String left, String center, String right) {
+            this.footer = new FormatOptions.HeaderFooter(left, center, right);
+            return this;
+        }
+
+        /** 1 ページ目にヘッダー・フッターを出さない（表紙を作る場合の既定は {@code true}）。 */
+        public Builder differentFirstPage(boolean value) {
+            this.differentFirstPage = value;
+            return this;
+        }
+
+        /** 表紙を作る（Front Matter の title、副題 {@code {subtitle}}、行 {@code {author}}, {@code {date}}）。 */
+        public Builder cover(boolean value) {
+            this.cover = value;
+            return this;
+        }
+
+        /**
+         * 表紙を作る。
+         *
+         * @param subtitle 副題（{@code null} なら出さない）
+         * @param lines    表題・副題の下に並べる行（作成者・日付など）
+         */
+        public Builder cover(String subtitle, List<String> lines) {
+            this.cover = true;
+            this.coverSubtitle = subtitle;
+            this.coverLines = new ArrayList<>(lines);
+            return this;
         }
 
         /**

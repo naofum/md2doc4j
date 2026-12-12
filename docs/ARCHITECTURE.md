@@ -112,7 +112,7 @@ Markdown 要素ごとに内蔵スタイルの styleId を使い、次の順で�
 
 ### 5.4 設定ファイル（YAML）
 
-`styles` / `alerts` / `links` / `diagram` / `page` / `fonts` / `toc` / `frontMatter` は実装済み（例: `samples/md2doc4j.yaml`、`samples/layout.yaml`）。`page` / `fonts` はテンプレートを指定した場合も、書いた項目だけを上書きする。
+`styles` / `alerts` / `links` / `diagram` / `page` / `fonts` / `toc` / `frontMatter` / `headings` / `cover` は実装済み（例: `samples/md2doc4j.yaml`、`samples/layout.yaml`）。`page` / `fonts` はテンプレートを指定した場合も、書いた項目だけを上書きする。
 
 ```yaml
 styles:                      # Markdown の要素（別名または内蔵 styleId）→ Word スタイル（styleId または表示名）
@@ -137,6 +137,17 @@ page:
   orientation: portrait      # portrait | landscape
   margin: { top: 25mm, bottom: 25mm, left: 20mm, right: 20mm }   # または margin: 20mm
   breakBeforeHeading: 1      # 見出し 1 の前で改ページ（0 でしない）
+  header: { left: "{title}", right: "{docNumber}" }   # 文字だけなら中央揃え
+  footer: "{page} / {pages}"                          # {page} {pages} {today} と Front Matter の値
+  differentFirstPage: false  # 1 ページ目にヘッダー・フッターを出さない（cover がある場合の既定は true）
+
+headings:
+  numbering: 3               # 見出し 1〜3 に番号（Word のアウトライン番号）
+  format: ["%1.", "%1.%2", "%1.%2.%3"]   # 例: "第%1章"
+
+cover:                       # 表紙（表題は Front Matter の title）。cover: true でも可
+  subtitle: "{subtitle}"
+  lines: ["{author}", "{date}"]
 
 fonts:                       # body | heading（表題と見出し 1〜6）| styles と同じキー（heading1, code など）
   body: { latin: "Calibri", eastAsia: "游明朝", size: 10.5pt }

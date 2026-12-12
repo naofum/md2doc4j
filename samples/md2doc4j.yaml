@@ -35,9 +35,14 @@ diagram:
 #   orientation: portrait
 #   margin: { top: 25mm, bottom: 25mm, left: 20mm, right: 20mm }
 #   breakBeforeHeading: 1 # 見出し 1 の前で改ページ
+#   header: "{title}"     # {page} {pages} {today} と Front Matter の値を使える
+#   footer: "{page} / {pages}"
 # fonts:
 #   body: { latin: Century, eastAsia: ＭＳ 明朝, size: 10.5pt }
 #   heading: { family: Meiryo, color: 1F4E79 }
+# headings:
+#   numbering: 3          # 見出しに番号（1. / 1.1 / 1.1.1）
+# cover: true             # Front Matter の title・subtitle・author・date で表紙を作る
 
 # 目次（Markdown の [TOC] / [[_TOC_]] / <!-- toc --> の位置に入る）
 toc:

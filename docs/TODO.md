@@ -97,5 +97,6 @@
 - [x] 目次（TOC フィールド）: `[TOC]` / `[[_TOC_]]` / `<!-- toc -->`（markdown-toc の生成部分は置き換え）、`toc.atStart`。フィールドの結果に見出しへのリンクを入れ、Word で開くと更新（`updateFields`）。Word・LibreOffice で確認
 - [x] Front Matter → 文書プロパティ（title / author / keywords / description / category / date など。他のキーはユーザー設定のプロパティ）。`frontMatter.title` で表題を出力
 - [x] 改ページ: `\newpage` / `\pagebreak` / `<!-- pagebreak -->` / CSS の `page-break-before|after`・`break-before|after`、`page.breakBeforeHeading`
-- [ ] 表紙（作成者・日付などを並べたページ）は未対応。表題 + `breakBeforeHeading` で簡易な表紙になる
-- [ ] 見出しの番号付け（1. / 1.1）、ヘッダー・フッター・ページ番号の指定（テンプレートで対応可能）
+- [x] 表紙（`cover`）: Front Matter の title・副題・作成者・日付などを中央に並べ、次の内容を新しいページから始める。表紙にはヘッダー・フッターを出さない
+- [x] 見出しの番号付け（`headings.numbering` / `format`）: アウトライン番号を見出しスタイルに結び付ける。目次の項目（更新前）にも同じ番号
+- [x] ヘッダー・フッター（`page.header` / `footer`、左・中央・右、`{page}` / `{pages}` / `{today}` / Front Matter の値）、`page.differentFirstPage`。テンプレートのものは内容を置き換え。Word・LibreOffice で確認

@@ -194,7 +194,9 @@ public final class DocxRenderer extends AbstractVisitor {
                 visitChildren(block);
             }
         });
-        if (options.title() != null && !options.title().isBlank()) {
+        if (options.cover() != null) {
+            writeCover(options.cover());
+        } else if (options.title() != null && !options.title().isBlank()) {
             newBlock(StyleResolver.TITLE).createRun().setText(options.title().strip());
         }
         if (options.toc().atStart() && !tocMarker) {
@@ -469,7 +471,23 @@ public final class DocxRenderer extends AbstractVisitor {
         new HtmlBlockRenderer(this).render(htmlBlock.getLiteral());
     }
 
-    // ---- 目次・改ページ ----
+    // ---- 表紙・目次・改ページ ----
+
+    /** 表紙: 表題をページの上から 3 分の 1 ほどの位置に置き、副題・作成者などを続け、次の内容を新しいページから始める。 */
+    private void writeCover(RenderOptions.Cover cover) {
+        XWPFParagraph title = newBlock(StyleResolver.TITLE);
+        title.setSpacingBefore(Math.max(0, page.textHeight() / 4));
+        if (cover.title() != null) {
+            title.createRun().setText(cover.title());
+        }
+        if (cover.subtitle() != null) {
+            newBlock(StyleResolver.SUBTITLE).createRun().setText(cover.subtitle());
+        }
+        for (String line : cover.lines()) {
+            newBlock(StyleResolver.COVER_TEXT).createRun().setText(line);
+        }
+        requestPageBreak();
+    }
 
     /**
      * 目次（TOC フィールド）を出力する。フィールドの結果には見出しへのリンクを入れておき（ページ番号なし）、
@@ -487,15 +505,22 @@ public final class DocxRenderer extends AbstractVisitor {
         instr.setStringValue(" TOC \\o \"1-" + toc.depth() + "\" \\h \\z \\u ");
         instr.setSpace(SpaceAttribute.Space.PRESERVE);
         fieldChar(p, STFldCharType.SEPARATE);
-        for (int i = 0; i < entries.size(); i++) {
-            Heading heading = entries.get(i);
-            if (i > 0) {
+        HeadingNumbering.Counter numbers = new HeadingNumbering.Counter(options.headingNumbers());
+        int entry = 0;
+        for (Heading heading : anchors.headings()) {
+            // 目次に載らない深い見出しも数えて、番号を Word と合わせる
+            String number = numbers.next(heading.getLevel());
+            if (heading.getLevel() > toc.depth()) {
+                continue;
+            }
+            if (entry++ > 0) {
                 p = newBlock(StyleResolver.toc(heading.getLevel()));
             }
             CTHyperlink link = p.getCTP().addNewHyperlink();
             link.setAnchor(anchors.bookmarkFor(heading));
             CTText text = link.addNewR().addNewT();
-            text.setStringValue(HeadingAnchors.textOf(heading).strip());
+            String label = HeadingAnchors.textOf(heading).strip();
+            text.setStringValue(number.isEmpty() ? label : number + " " + label);
             text.setSpace(SpaceAttribute.Space.PRESERVE);
         }
         fieldChar(p, STFldCharType.END);

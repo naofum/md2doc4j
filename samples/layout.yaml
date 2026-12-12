@@ -6,6 +6,17 @@ page:
   orientation: portrait
   margin: { top: 20mm, bottom: 20mm, left: 25mm, right: 20mm }
   breakBeforeHeading: 1        # 見出し 1 の前で改ページ
+  header: { left: "{title}", right: "{docNumber}" }
+  footer: "{page} / {pages}"
+  # differentFirstPage: true   # 1 ページ目にヘッダー・フッターを出さない（表紙を作る場合は既定で true）
+
+headings:
+  numbering: 3                 # 見出し 1〜3 に番号（1. / 1.1 / 1.1.1）
+  # format: ["第%1章", "%1.%2", "%1.%2.%3"]
+
+cover:                         # 表紙（表題は Front Matter の title）
+  subtitle: "{subtitle}"
+  lines: ["{author}", "{date}", "文書番号: {docNumber}"]
 
 fonts:
   body: { latin: "Century", eastAsia: "ＭＳ 明朝", size: 10.5pt }
@@ -16,9 +27,6 @@ fonts:
 toc:
   title: 目次
   depth: 2
-
-frontMatter:
-  title: true                  # Front Matter の title を表題として先頭に出力
 
 alerts:
   labels: { note: 補足, tip: ヒント, important: 重要, warning: 警告, caution: 注意 }
