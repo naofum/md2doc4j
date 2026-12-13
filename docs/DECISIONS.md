@@ -227,3 +227,30 @@
 - `.gitattributes` で `mvnw` と `jitpack-build.sh` を LF に固定する（Windows でコミットしても JitPack の Linux で動く）。ライセンスヘッダーの検査に `*.sh` と `*.groovy`（統合テスト）を加える。
 - Maven Central は JitPack の後に対応する（署名・配布プラグイン・namespace の確認が別途必要。docs/RELEASE.md）。
 
+## D-041 PlantUML は Apache-2.0 版（plantuml-asl）を依存にする（決定）
+
+- PlantUML 本体（GPLv3）は同梱・依存できないため、公式の Apache-2.0 版 `net.sourceforge.plantuml:plantuml-asl`（Maven Central）を使う。JVM 内で描画し、外部コマンドは不要。Java 11 以降で動く（class の版 55）。
+- ASL 版では Ditaa・Jcckit・ELK レイアウトは使えない（GPL / EPL 版のみ）。UML・マインドマップ・ガント・WBS・JSON / YAML などは使える。
+- `plantuml-asl` の jar には Windows 用の Graphviz（`windowsdot/graphviz.dat`、EPL-1.0）と jlatexmath のフォント（Knuth・OFL など）が含まれる。**依存としては許容する**（POM と Java のソースは Apache-2.0。EPL のバイナリは dot のレイアウトを選んだ場合にだけ `%TEMP%\_graphviz` に展開される）。
+- md2doc4j の配布物には PlantUML を同梱しない（案 A）。描画エンジンは別モジュール `md2doc4j-plantuml`（Java 17）。ライブラリ・Maven プラグインの利用者は依存に追加する（`plantuml-asl` は推移的に入る）。
+- CLI の fat jar は `md2doc4j-plantuml` だけを含み、`plantuml-asl` は除外する。起動スクリプトは `-jar` から `-cp "lib/*"` に変え、利用者が `lib/` に `plantuml-asl-<version>.jar` を置けば描画できる。jar がなければ描画エンジンは利用不可になり、PlantUML の図はコードとして出力して警告する（PlantUML のクラスは `PlantUmlEngine` からだけ参照し、jar がなくても読み込みで失敗しない）。
+
+## D-042 PlantUML の描画の方針（決定）
+
+- **レイアウトは Smetana に固定**（`!pragma layout smetana` を差し込む）。Graphviz の dot をインストールしなくても、Linux・CI でクラス図・ユースケース図・状態遷移図を描ける。EPL のバイナリの展開も起きない。`diagram.plantuml.layout: dot` で Graphviz を使える。図の中に `!pragma layout` があればそれを優先する。
+- **メタデータを埋め込まない**（`FileFormatOption(…, false)`、`<?plantuml…?>` も除去）。docx に図のソースを残さない。
+- **PNG は `scale 2`**（表示の 2 倍）。`skinparam dpi` は JSON・YAML・ガント・Salt で効かないため。表示の大きさは SVG の width / height から取る（図の中で scale を指定しても崩れない）。
+- `diagram.plantuml` の theme / fontFamily / fontSize は、開始行の直後に `!theme` / `skinparam defaultFontName` / `skinparam defaultFontSize` として差し込む（図の中の指定が後にあればそちらが優先）。開始行がなければ `@startuml`〜`@enduml` で囲む。Mermaid の `diagram.theme` とは名前が違うため別の項目にする。
+- PlantUML は JVM 全体で共有する状態（セキュリティの設定など）を持つため、描画は専用の 1 つのスレッドで順に行う。タイムアウトしたらそのスレッドを捨て、次からは新しいスレッドで描画する（止められない描画が残ることはある）。
+- セキュリティの設定（`PLANTUML_SECURITY_PROFILE`、既定は LEGACY）は JVM 全体の設定なので、md2doc4j からは変えない。制限したい場合は利用者がシステムプロパティで指定する。
+- 構文の誤りは例外にし（元のソースの行番号を付ける）、md2doc4j の通常の失敗時の動作（コードとして出力して警告）に任せる。
+- キャッシュのキーは `plantuml/<PlantUML の版>/<RENDER_VERSION>` と設定。
+
+## D-043 図の言語ごとに描画エンジンを振り分ける（決定）
+
+- 描画エンジンの名前もインスタンスも指定しない場合（既定）は、検出したすべての描画エンジンを優先度順に持ち、図の言語ごとに「対応していて利用可能な最初のもの」を使う（`LanguageRoutingRenderer`）。Mermaid と PlantUML を 1 つの文書に混在できる。
+- 利用可否の確認（mmdc の起動など）は、その言語の図が文書にあるときだけ行う。描画の準備（GraalJS の読み込みなど）も、新たに描画する図がある描画エンジンだけで行う。
+- キャッシュは描画エンジンごとに持つ（キャッシュのキーが描画エンジンごとに違うため）。
+- `--diagram-renderer graaljs` などで名前を指定した場合や、インスタンスを渡した場合は、従来どおりそれだけを使う。
+- 描画エンジンがない言語は種類ごとに警告する（Mermaid: Java 21 以降か mmdc、PlantUML: `md2doc4j-plantuml` と `plantuml-asl`）。
+

@@ -400,7 +400,9 @@ public final class DocxRenderer extends AbstractVisitor {
                     }
                     return;
                 } catch (DiagramRenderException | IOException | InvalidFormatException | RuntimeException e) {
-                    warnings.add("Failed to render " + language + " diagram with " + diagramRenderer.name()
+                    DiagramRenderer used = diagramRenderer instanceof LanguageRoutingRenderer routing
+                            && routing.rendererFor(language) != null ? routing.rendererFor(language) : diagramRenderer;
+                    warnings.add("Failed to render " + language + " diagram with " + used.name()
                             + ": " + e.getMessage());
                 }
             }

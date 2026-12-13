@@ -72,7 +72,8 @@ public final class Md2DocxCommand implements Callable<Integer> {
     boolean markdownLinksToDocx;
 
     @Option(names = "--diagram-renderer", paramLabel = "<name>",
-            description = "Diagram renderer: graaljs, mmdc or none. Defaults to the best available one.")
+            description = "Diagram renderer: graaljs, mmdc, plantuml or none. By default each diagram language "
+                    + "(mermaid, plantuml) uses the best available renderer.")
     String diagramRenderer;
 
     @Option(names = "--diagram-cache", paramLabel = "<dir>",

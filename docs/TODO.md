@@ -101,6 +101,22 @@
 - [x] 見出しの番号付け（`headings.numbering` / `format`）: アウトライン番号を見出しスタイルに結び付ける。目次の項目（更新前）にも同じ番号
 - [x] ヘッダー・フッター（`page.header` / `footer`、左・中央・右、`{page}` / `{pages}` / `{today}` / Front Matter の値）、`page.differentFirstPage`。テンプレートのものは内容を置き換え。Word・LibreOffice で確認
 
+## PlantUML ✅
+
+- [x] Apache-2.0 版 `net.sourceforge.plantuml:plantuml-asl` 1.2026.10 を依存にした新モジュール `md2doc4j-plantuml`（Java 17）。`plantuml` / `puml` のコードブロック（D-041）
+- [x] JVM 内で描画。レイアウトは Smetana に固定（Graphviz 不要、Windows で EPL の dot を展開しない）。`diagram.plantuml.layout: dot` で Graphviz（D-042）
+- [x] PNG は `scale 2`（JSON・YAML・ガント・Salt でも 2 倍）、表示の大きさは SVG から。SVG のメタデータ（図のソース）を埋め込まない
+- [x] `@startuml` の自動補完、`diagram.plantuml` の theme / fontFamily / fontSize の差し込み（図の中の指定を優先）
+- [x] 構文の誤りは元のソースの行番号付きで警告し、コードとして出力
+- [x] 専用の 1 スレッドで順に描画（PlantUML の JVM 全体の状態のため）、タイムアウトでスレッドを入れ替え
+- [x] 図の言語ごとの描画エンジンの振り分け（`LanguageRoutingRenderer`）。Mermaid と PlantUML の混在。利用可否の確認・準備は必要な言語だけ（D-043）
+- [x] 描画エンジンがない言語ごとの警告（PlantUML: `md2doc4j-plantuml` と `plantuml-asl`、CLI は `lib/` に jar）
+- [x] CLI: `md2doc4j-plantuml` を同梱し `plantuml-asl` は除外。起動スクリプトを `-cp "lib/*"` にし、`lib/` に jar を置けば描画（案 A）
+- [x] Maven プラグイン: `<dependencies>` に `md2doc4j-plantuml`。統合テスト `src/it/plantuml`
+- [x] 10 種類の図（シーケンス・クラス・ユースケース・アクティビティ・状態・コンポーネント・マインドマップ・ガント・WBS・JSON）の描画、Word での SVG 表示を確認。Linux（dot なし）でもクラス図を描けることを確認
+- [ ] Ditaa・ELK は ASL 版では使えない（必要なら GPL 版を外部で使う方式を検討）
+- [ ] dot と Smetana の見た目の差の確認（複雑なクラス図など）
+
 ## リリース（JitPack → Maven Central）
 
 - [x] Maven Wrapper 3.9.11（`mvnw` / `mvnw.cmd` / `.mvn/wrapper`）を同梱

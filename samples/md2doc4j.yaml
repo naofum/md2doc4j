@@ -28,6 +28,11 @@ diagram:
   # fontFamily: "Meiryo, sans-serif"   # Linux などでは導入済みの日本語フォントを指定する
   # fontSize: 16
   svg: true               # PNG に加えて SVG も埋め込む（Word 2016 以降でベクター表示）
+  # plantuml:             # PlantUML（md2doc4j-plantuml を追加した場合。CLI は lib/ に plantuml-asl の jar を置く）
+  #   theme: cerulean     # PlantUML のテーマ（上の theme は Mermaid 用）
+  #   fontFamily: Meiryo
+  #   fontSize: 14
+  #   layout: smetana     # smetana（既定、Graphviz 不要）/ dot
 
 # 用紙・余白・文字（テンプレートを指定した場合も、書いた項目だけ上書きする）。詳しい例は samples/layout.yaml
 # page:

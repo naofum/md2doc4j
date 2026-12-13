@@ -41,6 +41,12 @@
             <groupId>org.apache.xmlgraphics</groupId>
             <artifactId>batik-codec</artifactId>
         </dependency>
+        <!-- Mermaid と PlantUML の混在の統合テスト用 -->
+        <dependency>
+            <groupId>io.github.naofum.md2doc4j</groupId>
+            <artifactId>md2doc4j-plantuml</artifactId>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
 
     <build>

@@ -21,6 +21,7 @@ import io.github.naofum.md2doc4j.internal.DiagramRenderers;
 import io.github.naofum.md2doc4j.internal.DocumentFormatter;
 import io.github.naofum.md2doc4j.internal.DocxRenderer;
 import io.github.naofum.md2doc4j.internal.FrontMatter;
+import io.github.naofum.md2doc4j.internal.LanguageRoutingRenderer;
 import io.github.naofum.md2doc4j.internal.MarkdownParsers;
 import io.github.naofum.md2doc4j.internal.RenderOptions;
 import io.github.naofum.md2doc4j.internal.StyleResolver;
@@ -124,13 +125,19 @@ public final class Md2Docx {
         Node ast = MarkdownParsers.create().parse(frontMatter.markdown());
         DiagramRenderer renderer = resolveDiagramRenderer();
         boolean noneRequested = diagramRenderer == null && RENDERER_NONE.equals(diagramRendererName);
-        if (renderer == null && !noneRequested && DiagramBlocks.hasLanguage(ast, "mermaid")) {
-            warnings.add("No diagram renderer is available; Mermaid diagrams are shown as code "
-                    + "(the built-in renderer requires Java 21 or later, or install mermaid-cli 'mmdc')");
+        if (!noneRequested) {
+            for (String kind : DiagramBlocks.unsupportedLanguages(ast, renderer)) {
+                warnings.add(kind.equals("plantuml")
+                        ? "No diagram renderer is available for PlantUML; PlantUML diagrams are shown as code "
+                        + "(add md2doc4j-plantuml and net.sourceforge.plantuml:plantuml-asl to the classpath; "
+                        + "for the CLI, put plantuml-asl-<version>.jar in lib/)"
+                        : "No diagram renderer is available; Mermaid diagrams are shown as code "
+                        + "(the built-in renderer requires Java 21 or later, or install mermaid-cli 'mmdc')");
+            }
         }
-        if (renderer != null && DiagramBlocks.needsRendering(ast, renderer, config.diagramOptions())) {
+        if (renderer != null) {
             // 描画エンジンの読み込み（数秒かかることがある）を、テンプレートの読み込みや本文の生成と並行して進める
-            renderer.prepare();
+            DiagramBlocks.renderersToPrepare(ast, renderer, config.diagramOptions()).forEach(DiagramRenderer::prepare);
         }
         Map<String, String> values = TextTemplate.values(frontMatter.data(), LocalDate.now().toString());
         RenderOptions options = new RenderOptions(config.styleOverrides(), config::alertLabel,
@@ -156,20 +163,33 @@ public final class Md2Docx {
 
     /**
      * 描画エンジンは最初の変換時に一度だけ決定し、以降の変換で再利用する（エンジンの読み込みを繰り返さない）。
+     *
+     * <p>名前もインスタンスも指定しない場合は、検出したすべての描画エンジンを言語ごとに振り分けて使う
+     * （Mermaid と PlantUML の混在）。名前かインスタンスを指定した場合は、それだけを使う。</p>
      */
     private synchronized DiagramRenderer resolveDiagramRenderer() throws Md2DocxException {
         if (!rendererResolved) {
-            DiagramRenderer renderer = diagramRenderer;
-            if (renderer == null && !RENDERER_NONE.equals(diagramRendererName)) {
-                renderer = DiagramRenderers.select(diagramRendererName);
-            }
-            if (renderer != null && diagramCache != DiagramCache.NONE) {
-                renderer = new CachingDiagramRenderer(renderer, diagramCache.directory());
+            DiagramRenderer renderer;
+            if (diagramRenderer != null) {
+                renderer = cached(diagramRenderer);
+            } else if (RENDERER_NONE.equals(diagramRendererName)) {
+                renderer = null;
+            } else if (diagramRendererName != null) {
+                renderer = cached(DiagramRenderers.select(diagramRendererName));
+            } else {
+                renderer = LanguageRoutingRenderer.of(
+                        DiagramRenderers.discover().stream().map(this::cached).toList());
             }
             resolvedRenderer = renderer;
             rendererResolved = true;
         }
         return resolvedRenderer;
+    }
+
+    /** 描画エンジンごとにキャッシュする（キャッシュのキーは描画エンジンごとに異なるため）。 */
+    private DiagramRenderer cached(DiagramRenderer renderer) {
+        return renderer == null || diagramCache == DiagramCache.NONE ? renderer
+                : new CachingDiagramRenderer(renderer, diagramCache.directory());
     }
 
     /**

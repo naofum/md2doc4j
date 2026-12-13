@@ -57,6 +57,11 @@ import java.util.Set;
  *   fontFamily: "Meiryo, sans-serif"
  *   fontSize: 14
  *   svg: true             # PNG に加えて SVG も埋め込む（Word 2016 以降でベクター表示）
+ *   plantuml:             # PlantUML（md2doc4j-plantuml を追加した場合）
+ *     theme: cerulean
+ *     fontFamily: Meiryo
+ *     fontSize: 14
+ *     layout: smetana     # smetana（既定、Java 内）/ dot（Graphviz）
  * page:                   # 用紙・余白（テンプレートを指定した場合も、書いた項目だけ上書きする）
  *   size: A4              # A3 / A4 / A5 / B4 / B5（JIS）/ Letter / Legal / "210mm x 297mm"
  *   orientation: portrait # portrait / landscape
@@ -99,7 +104,9 @@ public final class Md2DocxConfig {
     private static final Set<String> TOP_LEVEL_KEYS = Set.of(
             "styles", "alerts", "links", "diagram", "page", "fonts", "toc", "frontMatter", "headings", "cover");
     private static final Set<String> DIAGRAM_KEYS = Set.of(
-            DiagramRequest.THEME, DiagramRequest.FONT_FAMILY, DiagramRequest.FONT_SIZE, "svg");
+            DiagramRequest.THEME, DiagramRequest.FONT_FAMILY, DiagramRequest.FONT_SIZE, "svg", "plantuml");
+    private static final Set<String> PLANTUML_KEYS = Set.of("theme", "fontFamily", "fontSize", "layout");
+    private static final Set<String> PLANTUML_LAYOUTS = Set.of("smetana", "dot");
     private static final Set<String> THEMES = Set.of("default", "neutral", "forest", "dark", "base");
     private static final Set<String> PAGE_KEYS = Set.of("size", "orientation", "margin", "breakBeforeHeading",
             "header", "footer", "differentFirstPage");
@@ -239,6 +246,8 @@ public final class Md2DocxConfig {
                 String where = source + ": diagram." + key;
                 if (!DIAGRAM_KEYS.contains(key)) {
                     builder.warnings.add(source + ": unknown key 'diagram." + key + "'");
+                } else if (key.equals("plantuml")) {
+                    parsePlantUml(map(value, where), builder, where);
                 } else if (key.equals("svg")) {
                     if (!(value instanceof Boolean b)) {
                         throw new Md2DocxException(where + " must be true or false");
@@ -350,6 +359,31 @@ public final class Md2DocxConfig {
             return result;
         }
         return List.of(string(value, where));
+    }
+
+    /** {@code diagram.plantuml}: PlantUML のテーマ・フォント・レイアウト（{@code smetana} / {@code dot}）。 */
+    private static void parsePlantUml(Map<String, Object> plantuml, Builder builder, String where)
+            throws Md2DocxException {
+        unknownKeys(plantuml, PLANTUML_KEYS, builder, where);
+        for (Map.Entry<String, Object> e : plantuml.entrySet()) {
+            String key = e.getKey();
+            Object value = e.getValue();
+            if (!PLANTUML_KEYS.contains(key) || value == null) {
+                continue;
+            }
+            if (key.equals("fontSize")) {
+                if (!(value instanceof Number n) || n.doubleValue() <= 0) {
+                    throw new Md2DocxException(where + ".fontSize must be a positive number");
+                }
+                builder.diagramOption(DiagramRequest.PLANTUML_PREFIX + key, String.valueOf(n.intValue()));
+            } else {
+                String text = string(value, where + "." + key);
+                if (key.equals("layout") && !PLANTUML_LAYOUTS.contains(text)) {
+                    throw new Md2DocxException(where + ".layout must be smetana or dot");
+                }
+                builder.diagramOption(DiagramRequest.PLANTUML_PREFIX + key, text);
+            }
+        }
     }
 
     private static void parsePage(Map<String, Object> page, Builder builder, String where) throws Md2DocxException {

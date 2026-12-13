@@ -28,6 +28,17 @@
             <groupId>io.github.naofum.md2doc4j</groupId>
             <artifactId>md2doc4j-mermaid-graaljs</artifactId>
         </dependency>
+        <!-- PlantUML の描画エンジン。PlantUML 本体（plantuml-asl）は同梱せず、利用者が lib/ に置く（D-041 案 A） -->
+        <dependency>
+            <groupId>io.github.naofum.md2doc4j</groupId>
+            <artifactId>md2doc4j-plantuml</artifactId>
+            <exclusions>
+                <exclusion>
+                    <groupId>net.sourceforge.plantuml</groupId>
+                    <artifactId>plantuml-asl</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
         <dependency>
             <groupId>info.picocli</groupId>
             <artifactId>picocli</artifactId>

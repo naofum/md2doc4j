@@ -36,6 +36,7 @@
     <modules>
         <module>md2doc4j-core</module>
         <module>md2doc4j-mermaid-cli</module>
+        <module>md2doc4j-plantuml</module>
         <module>md2doc4j-mermaid-graaljs</module>
         <module>md2doc4j-cli</module>
         <module>md2doc4j-maven-plugin</module>
@@ -54,6 +55,7 @@
         <jsoup.version>1.24.1</jsoup.version>
         <graalvm.version>25.0.5.1</graalvm.version>
         <batik.version>1.20</batik.version>
+        <plantuml.version>1.2026.10</plantuml.version>
         <slf4j.version>2.0.17</slf4j.version>
         <maven.version>3.9.11</maven.version>
         <maven-plugin-tools.version>3.16.0</maven-plugin-tools.version>
@@ -77,6 +79,17 @@
                 <groupId>io.github.naofum.md2doc4j</groupId>
                 <artifactId>md2doc4j-mermaid-graaljs</artifactId>
                 <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.github.naofum.md2doc4j</groupId>
+                <artifactId>md2doc4j-plantuml</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <!-- PlantUML の Apache-2.0 版（D-041）。Windows 用の Graphviz（EPL-1.0）を同梱しているが、md2doc4j の配布物には含めない -->
+            <dependency>
+                <groupId>net.sourceforge.plantuml</groupId>
+                <artifactId>plantuml-asl</artifactId>
+                <version>${plantuml.version}</version>
             </dependency>
 
             <dependency>

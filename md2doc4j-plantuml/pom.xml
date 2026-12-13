@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>io.github.naofum.md2doc4j</groupId>
+        <artifactId>md2doc4j-parent</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>md2doc4j-plantuml</artifactId>
+    <name>md2doc4j-plantuml</name>
+    <description>PlantUML diagram renderer for md2doc4j using the Apache-2.0 edition of PlantUML (plantuml-asl)</description>
+
+    <dependencies>
+        <dependency>
+            <groupId>io.github.naofum.md2doc4j</groupId>
+            <artifactId>md2doc4j-core</artifactId>
+        </dependency>
+        <!-- Apache-2.0 版の PlantUML（D-041）。CLI では同梱せず、利用者が lib/ に置く -->
+        <dependency>
+            <groupId>net.sourceforge.plantuml</groupId>
+            <artifactId>plantuml-asl</artifactId>
+        </dependency>
+    </dependencies>
+</project>

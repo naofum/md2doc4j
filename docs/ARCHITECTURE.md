@@ -7,7 +7,8 @@ md2doc4j/                      親 POM（依存バージョン管理）
 ├─ md2doc4j-core               ライブラリ本体（Java 17）
 ├─ md2doc4j-mermaid-graaljs    既定の Mermaid 描画：GraalJS + mermaid.js（Java 21）
 ├─ md2doc4j-mermaid-cli        差し替え用 Mermaid 描画：mermaid-cli (mmdc) を外部プロセスで実行
-├─ md2doc4j-cli                CLI（picocli、全部入り実行 jar）
+├─ md2doc4j-plantuml           PlantUML 描画：Apache-2.0 版 plantuml-asl を JVM 内で実行（Java 17）
+├─ md2doc4j-cli                CLI（picocli、全部入り実行 jar。PlantUML 本体は含めず lib/ に置く）
 └─ md2doc4j-maven-plugin       Maven プラグイン（goal: convert）
 ```
 
@@ -50,8 +51,8 @@ converter.convert(Path.of("README.md"), Path.of("README.docx"));
 
 ```java
 public interface DiagramRenderer {
-    String name();                         // 例: "graaljs", "mmdc"
-    boolean supports(String language);     // 例: "mermaid"
+    String name();                         // 例: "graaljs", "mmdc", "plantuml"
+    boolean supports(String language);     // 例: "mermaid", "plantuml"
     boolean isAvailable();                 // 実行環境で利用可能か
     default int priority() { return 0; }   // 自動選択時の優先度（大きいほど優先）
     default String cacheKey() { return null; } // 描画結果のキャッシュキー（null = キャッシュしない）
@@ -61,11 +62,17 @@ public interface DiagramRenderer {
 ```
 
 - `java.util.ServiceLoader` で検出する（`META-INF/services/io.github.naofum.md2doc4j.spi.DiagramRenderer`）。
-- 選択順: 明示指定（`--diagram-renderer`）＞ 利用可能なもののうち `priority()` が高いもの。
+- 選択: 明示指定（`--diagram-renderer`）があればそれだけを使う。なければ図の言語ごとに、対応していて利用可能なもののうち `priority()` が高いものを使う（`LanguageRoutingRenderer`。Mermaid と PlantUML の混在。D-043）。利用可否の確認は、その言語の図が文書にあるときだけ行う。
 - 描画失敗時は警告を出し、元のコードをコードブロックとして出力する（変換自体は止めない。`strict` 指定時のみ例外）。
 - 結果は PNG（必須）と SVG（任意）。SVG がある場合は Word 2016 以降向けに `asvg:svgBlip` 拡張で埋め込み、PNG をフォールバックとする。
-- 描画結果は `CachingDiagramRenderer` がキャッシュする（既定はメモリ、`Md2Docx.DiagramCache.directory(dir)` でディレクトリ）。
-- 文書に未キャッシュの図があれば、変換の最初に `prepare()` を呼び、本文の生成と並行してエンジンを読み込む。
+- 描画結果は描画エンジンごとに `CachingDiagramRenderer` がキャッシュする（既定はメモリ、`Md2Docx.DiagramCache.directory(dir)` でディレクトリ）。
+- 文書に未キャッシュの図があれば、変換の最初に、その図の描画エンジンだけ `prepare()` を呼び、本文の生成と並行してエンジンを読み込む。
+
+| 言語 | 描画エンジン | 優先度 | 必要なもの |
+|---|---|---|---|
+| `mermaid` | `graaljs`（md2doc4j-mermaid-graaljs） | 100 | Java 21 以降 |
+| `mermaid` | `mmdc`（md2doc4j-mermaid-cli） | 10 | Node.js、mermaid-cli、ヘッドレスブラウザ |
+| `plantuml` / `puml` | `plantuml`（md2doc4j-plantuml） | 0 | `plantuml-asl` の jar（Java 17 以降）。レイアウトは Smetana（D-042） |
 
 ## 5. テンプレートとスタイル
 
@@ -131,6 +138,11 @@ diagram:
   fontFamily: "sans-serif"
   fontSize: 16
   svg: true                  # PNG に加えて SVG（asvg:svgBlip）も埋め込む
+  plantuml:                  # PlantUML（md2doc4j-plantuml を追加した場合）
+    theme: cerulean          # PlantUML のテーマ（Mermaid の theme とは別）
+    fontFamily: Meiryo
+    fontSize: 14
+    layout: smetana          # smetana（既定、Java 内）| dot（Graphviz）
 
 page:
   size: A4                   # A3 | A4 | A5 | B4 | B5（JIS）| Letter | Legal | "210mm x 297mm"

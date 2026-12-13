@@ -19,8 +19,9 @@
 #
 # -XX:TieredStopAtLevel=1: GraalJS (Mermaid rendering) runs much faster on a short-lived JVM
 # when HotSpot only uses the C1 compiler. Override with JAVA_OPTS if needed.
+# All jars in lib/ are on the classpath: put plantuml-asl-<version>.jar there to render PlantUML.
 APP_HOME=$(cd "$(dirname "$0")/.." && pwd)
 JAVA_CMD=${JAVA_HOME:+$JAVA_HOME/bin/}java
 : "${JAVA_OPTS:=-XX:TieredStopAtLevel=1}"
 # shellcheck disable=SC2086
-exec "$JAVA_CMD" $JAVA_OPTS -jar "$APP_HOME/lib/md2doc4j-cli.jar" "$@"
+exec "$JAVA_CMD" $JAVA_OPTS -cp "$APP_HOME/lib/*" io.github.naofum.md2doc4j.cli.Md2DocxCommand "$@"

@@ -2,7 +2,7 @@
 
 Markdown（GitHub Flavored Markdown）を Word の `.docx` に変換する Java ライブラリ / CLI / Maven プラグインです。
 
-> **開発中**: フェーズ5（テンプレートなしの体裁指定）まで完了しました。見出し・段落・強調・リスト・タスクリスト・引用・コード・リンク・画像・表・脚注・Alerts・HTML の一部・Mermaid 図（23 種類を確認、Word ではベクター表示）を変換でき、YAML でスタイルや図のテーマを指定できます。テンプレートは `.docx` / `.dotx` に対応し、Maven プラグインでディレクトリ単位の一括変換ができます。テンプレートがなくても、設定ファイルで用紙・余白・フォント・見出しの色と番号、ヘッダー・フッター（ページ番号）、表紙、目次、改ページを指定でき、Front Matter は文書のプロパティになります（例: [samples/layout.md](samples/layout.md) と [samples/layout.yaml](samples/layout.yaml)）。計画は [docs/PLAN.md](docs/PLAN.md)、進捗は [docs/TODO.md](docs/TODO.md) を参照してください。
+> **開発中**: フェーズ5（テンプレートなしの体裁指定）まで完了しました。見出し・段落・強調・リスト・タスクリスト・引用・コード・リンク・画像・表・脚注・Alerts・HTML の一部・Mermaid 図（23 種類を確認）・PlantUML 図（Apache-2.0 版を使用）を変換でき、図は Word ではベクター表示になります。YAML でスタイルや図のテーマを指定できます。テンプレートは `.docx` / `.dotx` に対応し、Maven プラグインでディレクトリ単位の一括変換ができます。テンプレートがなくても、設定ファイルで用紙・余白・フォント・見出しの色と番号、ヘッダー・フッター（ページ番号）、表紙、目次、改ページを指定でき、Front Matter は文書のプロパティになります（例: [samples/layout.md](samples/layout.md) と [samples/layout.yaml](samples/layout.yaml)）。計画は [docs/PLAN.md](docs/PLAN.md)、進捗は [docs/TODO.md](docs/TODO.md) を参照してください。
 
 ## 入手
 
@@ -27,6 +27,12 @@ Markdown（GitHub Flavored Markdown）を Word の `.docx` に変換する Java 
   <artifactId>md2doc4j-mermaid-graaljs</artifactId>
   <version>0.1.0</version>
 </dependency>
+<!-- PlantUML を描画する場合（Java 17 以降。PlantUML の Apache-2.0 版 plantuml-asl も入る） -->
+<dependency>
+  <groupId>com.github.naofum.md2doc4j</groupId>
+  <artifactId>md2doc4j-plantuml</artifactId>
+  <version>0.1.0</version>
+</dependency>
 ```
 
 - JitPack のマルチモジュールでは groupId が `com.github.ユーザー名.リポジトリ名` になります（Maven プラグインも同じ groupId です）。
@@ -39,6 +45,7 @@ Markdown（GitHub Flavored Markdown）を Word の `.docx` に変換する Java 
 - Word テンプレート（`.docx` / `.dotx`）のスタイルで体裁を整える
 - テンプレートなしでも YAML で体裁を指定できる
 - Mermaid 図を Java 内で描画して埋め込む（描画エンジンは差し替え可能）
+- PlantUML 図（`plantuml` / `puml`）を Apache-2.0 版の PlantUML で描画して埋め込む。Mermaid と同じ文書に混在できる
 - GitHub スタイル: 表、タスクリスト、取り消し線、自動リンク、脚注、Alerts
 
 ## 動作環境
@@ -62,6 +69,33 @@ set JAVA_OPTS=-XX:TieredStopAtLevel=1 -Dmd2doc4j.mmdc.command=C:\path\to\mmdc.cm
 bin\md2doc4j.cmd README.md --diagram-renderer mmdc
 ```
 
+### PlantUML を使う場合
+
+````markdown
+```plantuml
+actor 利用者
+利用者 -> システム: ログイン
+```
+````
+
+- **ライブラリ・Maven プラグイン**: `md2doc4j-plantuml` を依存に追加します（PlantUML の Apache-2.0 版 `net.sourceforge.plantuml:plantuml-asl` が推移的に入ります）。
+- **CLI**: PlantUML 本体は同梱していません。[Maven Central の plantuml-asl](https://repo1.maven.org/maven2/net/sourceforge/plantuml/plantuml-asl/) から `plantuml-asl-<version>.jar` を取得し、`lib/` に置いてください（起動スクリプトは `lib/` のすべての jar を読み込みます）。
+- `@startuml` がなければ自動で補います。`@startmindmap`・`@startgantt`・`@startjson` なども使えます。
+- レイアウトは Java 内の Smetana を使うため、Graphviz のインストールは不要です（`diagram.plantuml.layout: dot` で Graphviz を使えます）。
+- Apache-2.0 版では Ditaa と ELK レイアウトは使えません。
+- 図のソースは docx に埋め込みません（SVG のメタデータを出さない）。
+- `plantuml-asl` には Windows 用の Graphviz（EPL-1.0）が同梱されています。dot のレイアウトを選んだ場合にだけ使われます（docs/DECISIONS.md D-041）。
+- `!include` などの制限は PlantUML のセキュリティ設定（JVM 全体）で行います。例: `-DPLANTUML_SECURITY_PROFILE=SANDBOX`。
+
+```yaml
+diagram:
+  plantuml:
+    theme: cerulean        # PlantUML のテーマ（Mermaid の diagram.theme とは別）
+    fontFamily: Meiryo
+    fontSize: 14
+    layout: smetana        # smetana（既定）/ dot
+```
+
 ## 使い方
 
 ### CLI
@@ -73,11 +107,11 @@ bin/md2doc4j README.md -o README.docx --template template.dotx
 bin\md2doc4j.cmd README.md -o README.docx          (Windows)
 ```
 
-主なオプション: `-o/--output`、`-t/--template`、`-c/--config`（YAML 設定。例: [samples/md2doc4j.yaml](samples/md2doc4j.yaml)）、`--md-links-to-docx`、`--diagram-renderer graaljs|mmdc|none`、`--diagram-cache <dir>`、`--strict`。
+主なオプション: `-o/--output`、`-t/--template`、`-c/--config`（YAML 設定。例: [samples/md2doc4j.yaml](samples/md2doc4j.yaml)）、`--md-links-to-docx`、`--diagram-renderer graaljs|mmdc|plantuml|none`（既定は図の言語ごとに自動選択）、`--diagram-cache <dir>`、`--strict`。
 終了コードは 0 = 成功、1 = 変換失敗、2 = 引数誤り。
 
-起動スクリプトは Mermaid の描画を速くするため `-XX:TieredStopAtLevel=1` を指定します（`JAVA_OPTS` で変更可）。
-`java -jar lib/md2doc4j-cli.jar ...` でも実行できますが、図を含む文書では遅くなります（[docs/PERFORMANCE.md](docs/PERFORMANCE.md)）。
+起動スクリプトは Mermaid の描画を速くするため `-XX:TieredStopAtLevel=1` を指定します（`JAVA_OPTS` で変更可）。また `lib/` のすべての jar をクラスパスに含めます（PlantUML の jar を置くため）。
+`java -jar lib/md2doc4j-cli.jar ...` でも実行できますが、図を含む文書では遅くなり、`lib/` に置いた PlantUML も読み込まれません（[docs/PERFORMANCE.md](docs/PERFORMANCE.md)）。
 
 ### ライブラリ
 
@@ -88,7 +122,7 @@ Md2Docx.builder()
         .convert(Path.of("README.md"), Path.of("README.docx"));
 ```
 
-依存は [入手](#入手) のとおりです。Mermaid を Java 内で描画するには `md2doc4j-mermaid-graaljs` を追加します（Java 21 以降。追加すると ServiceLoader で自動的に使われます）。
+依存は [入手](#入手) のとおりです。Mermaid を Java 内で描画するには `md2doc4j-mermaid-graaljs`（Java 21 以降）、PlantUML には `md2doc4j-plantuml` を追加します。追加すると ServiceLoader で検出され、図の言語（`mermaid` / `plantuml`）ごとに自動的に使い分けます。
 
 ### Maven プラグイン
 
@@ -109,11 +143,16 @@ Md2Docx.builder()
       </configuration>
     </execution>
   </executions>
-  <!-- Mermaid を Java 内で描画する場合（Maven を Java 21 以降で実行） -->
+  <!-- Mermaid を Java 内で描画する場合（Maven を Java 21 以降で実行）、PlantUML を描画する場合 -->
   <dependencies>
     <dependency>
       <groupId>com.github.naofum.md2doc4j</groupId>
       <artifactId>md2doc4j-mermaid-graaljs</artifactId>
+      <version>0.1.0</version>
+    </dependency>
+    <dependency>
+      <groupId>com.github.naofum.md2doc4j</groupId>
+      <artifactId>md2doc4j-plantuml</artifactId>
       <version>0.1.0</version>
     </dependency>
   </dependencies>
@@ -128,7 +167,7 @@ Md2Docx.builder()
 | `template` | `md2doc4j.template` | なし（内蔵テンプレート） |
 | `config` | `md2doc4j.config` | なし |
 | `markdownLinksToDocx` | `md2doc4j.markdownLinksToDocx` | `true` |
-| `diagramRenderer` | `md2doc4j.diagramRenderer` | 自動（graaljs → mmdc） |
+| `diagramRenderer` | `md2doc4j.diagramRenderer` | 自動（図の言語ごと。Mermaid は graaljs → mmdc、PlantUML は plantuml） |
 | `diagramCacheDirectory` | `md2doc4j.diagramCacheDirectory` | `${project.build.directory}/md2doc4j-cache` |
 | `strict` | `md2doc4j.strict` | `false` |
 | `skip` | `md2doc4j.skip` | `false` |
@@ -151,6 +190,7 @@ mvn verify        # または ./mvnw verify
 | `md2doc4j-core` | 変換ライブラリ本体 |
 | `md2doc4j-mermaid-graaljs` | Mermaid 描画（GraalJS、Java 内完結） |
 | `md2doc4j-mermaid-cli` | Mermaid 描画（mermaid-cli `mmdc` を利用） |
+| `md2doc4j-plantuml` | PlantUML 描画（Apache-2.0 版 `plantuml-asl`、Java 内完結、Java 17 以降） |
 | `md2doc4j-cli` | コマンドライン |
 | `md2doc4j-maven-plugin` | Maven プラグイン |
 

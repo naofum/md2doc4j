@@ -76,6 +76,7 @@
                     </goals>
                     <extraArtifacts>
                         <extraArtifact>${project.groupId}:md2doc4j-mermaid-graaljs:${project.version}:jar</extraArtifact>
+                        <extraArtifact>${project.groupId}:md2doc4j-plantuml:${project.version}:jar</extraArtifact>
                     </extraArtifacts>
                 </configuration>
                 <executions>

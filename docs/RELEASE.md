@@ -22,6 +22,7 @@
 | 変換ライブラリ | `com.github.naofum.md2doc4j` | `md2doc4j-core` |
 | Mermaid（Java 内描画） | `com.github.naofum.md2doc4j` | `md2doc4j-mermaid-graaljs` |
 | Mermaid（mmdc） | `com.github.naofum.md2doc4j` | `md2doc4j-mermaid-cli` |
+| PlantUML | `com.github.naofum.md2doc4j` | `md2doc4j-plantuml` |
 | CLI | `com.github.naofum.md2doc4j` | `md2doc4j-cli` |
 | Maven プラグイン | `com.github.naofum.md2doc4j` | `md2doc4j-maven-plugin` |
 
@@ -61,7 +62,7 @@ git push origin 0.1.0
 1. https://jitpack.io で `https://github.com/naofum/md2doc4j` を Look up する。
 2. タグ `0.1.0` の **Build**（初回は Play ボタン）を押す。
 3. ログ: `https://jitpack.io/com/github/naofum/md2doc4j/0.1.0/build.log`
-4. 成功すると次の 16 個の jar（各モジュールの jar・sources・javadoc）が配布される。
+4. 成功すると各モジュールの jar・sources・javadoc・pom が配布される（6 モジュール + parent）。
 
    ```
    ~/.m2/repository/com/github/naofum/md2doc4j/md2doc4j-core/0.1.0/
@@ -118,7 +119,8 @@ mvn -B clean package -DskipTests
 # md2doc4j-cli/target/md2doc4j-cli-0.1.0-SNAPSHOT-dist.zip
 ```
 
-- zip の中身: `bin/md2doc4j`、`bin/md2doc4j.cmd`、`lib/md2doc4j-cli.jar`（すべて同梱）、`LICENSE`、`NOTICE`、`README.md`。
+- zip の中身: `bin/md2doc4j`、`bin/md2doc4j.cmd`、`lib/md2doc4j-cli.jar`（PlantUML 本体以外すべて同梱）、`LICENSE`、`NOTICE`、`README.md`。
+- PlantUML（`plantuml-asl`、Windows 用 Graphviz の EPL バイナリを含む）は zip に含めない（D-041）。利用者が `lib/` に置く。Release のノートに取得先（Maven Central の `net.sourceforge.plantuml:plantuml-asl`）を書く。
 - zip のファイル名の version は pom のもの（`0.1.0-SNAPSHOT`）になる。リリース用は `-Drevision` などで揃えるか、タグ名にリネームする（今後、配布用プロファイルを追加する）。
 
 ## 6. Maven Central（準備中）

@@ -39,6 +39,11 @@ public record DiagramRequest(String language, String source, Duration timeout, M
     public static final String FONT_FAMILY = "fontFamily";
     /** 図の文字の大きさ（ピクセル） */
     public static final String FONT_SIZE = "fontSize";
+    /**
+     * PlantUML 用の設定の接頭辞（{@code plantuml.theme}, {@code plantuml.fontFamily}, {@code plantuml.fontSize},
+     * {@code plantuml.layout}）。Mermaid の設定とはテーマ名やフォントの書き方が違うため分ける。
+     */
+    public static final String PLANTUML_PREFIX = "plantuml.";
 
     public DiagramRequest {
         Objects.requireNonNull(language, "language");

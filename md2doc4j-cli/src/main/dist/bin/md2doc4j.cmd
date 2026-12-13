@@ -19,9 +19,10 @@ rem md2doc4j launcher
 rem
 rem -XX:TieredStopAtLevel=1: GraalJS (Mermaid rendering) runs much faster on a short-lived JVM
 rem when HotSpot only uses the C1 compiler. Override with JAVA_OPTS if needed.
+rem All jars in lib\ are on the classpath: put plantuml-asl-<version>.jar there to render PlantUML.
 setlocal
 set "APP_HOME=%~dp0.."
 if defined JAVA_HOME (set "JAVA_CMD=%JAVA_HOME%\bin\java") else (set "JAVA_CMD=java")
 if not defined JAVA_OPTS set "JAVA_OPTS=-XX:TieredStopAtLevel=1"
-"%JAVA_CMD%" %JAVA_OPTS% -jar "%APP_HOME%\lib\md2doc4j-cli.jar" %*
+"%JAVA_CMD%" %JAVA_OPTS% -cp "%APP_HOME%\lib\*" io.github.naofum.md2doc4j.cli.Md2DocxCommand %*
 exit /b %ERRORLEVEL%

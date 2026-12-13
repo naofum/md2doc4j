@@ -64,6 +64,32 @@ class Md2DocxMermaidIntegrationTest {
     }
 
     @Test
+    void mermaidAndPlantUmlCanBeMixed(@TempDir Path dir) throws Exception {
+        Path input = dir.resolve("mixed.md");
+        Files.writeString(input, MARKDOWN + """
+
+                ```plantuml
+                Alice -> Bob: こんにちは
+                ```
+                """);
+        Path output = dir.resolve("mixed.docx");
+
+        ConversionResult result = Md2Docx.builder().build().convert(input, output);
+
+        assertThat(result.warnings()).isEmpty();
+        try (XWPFDocument doc = new XWPFDocument(Files.newInputStream(output))) {
+            assertThat(doc.getAllPictures()).extracting(XWPFPictureData::suggestFileExtension)
+                    .containsExactlyInAnyOrder("png", "svg", "png", "svg");
+            assertThat(doc.getAllPictures()).filteredOn(p -> p.suggestFileExtension().equals("svg"))
+                    .extracting(p -> new String(p.getData(), java.nio.charset.StandardCharsets.UTF_8))
+                    .anySatisfy(svg -> assertThat(svg).contains("こんにちは"))
+                    .anySatisfy(svg -> assertThat(svg).contains("Markdown"));
+        }
+        Path saved = Files.createDirectories(Path.of("target", "mermaid-spike")).resolve("mixed.docx");
+        Files.copy(output, saved, StandardCopyOption.REPLACE_EXISTING);
+    }
+
+    @Test
     void svgCanBeDisabledAndThemeIsApplied(@TempDir Path dir) throws Exception {
         Path input = dir.resolve("doc.md");
         Files.writeString(input, MARKDOWN);
