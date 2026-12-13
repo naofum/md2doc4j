@@ -263,5 +263,15 @@
 - セルの中は HTML ブロックと同じ処理で出力する（段落・リスト・`pre`・画像・入れ子の表）。段落スタイルは Table Text。画像はセルの幅に縮小する。セルが表で始まる場合は先頭の空の段落を除き、表で終わる場合は段落を足す（Word の規則）。
 - `caption` は表の前の段落（Caption スタイル、次の段落と同じページ）。`align`（表の位置・セルの文字）、`valign`、`bgcolor` と CSS（`text-align`・`vertical-align`・`width`・`background(-color)`。色は #rgb・#rrggbb・rgb()・主な色名）。`border="0"` / `border: none` は罫線なし。
 - 脚注の中の表は、Markdown の表と同じく警告して出力しない。
-- HTML の表の中の Markdown（空行で HTML ブロックが分かれる書き方）は未対応（後で対応する）。
+- 見出し行の段落は「次の段落と同じページに」を付け、見出し行だけがページの末尾に残らないようにする。
+- HTML の表の中の Markdown（空行で HTML ブロックが分かれる書き方）は D-045 で対応した。
+
+## D-045 HTML の表の中の Markdown（決定）
+
+- GitHub の README によくある書き方（`<td>` の後に空行を入れてセルの中に Markdown を書く）は、CommonMark の規則で HTML ブロックが空行で終わるため、表が「HTML ブロック・Markdown のノード・HTML ブロック…」に分かれる。
+- 閉じていない `<table>` を含む HTML ブロック（`<table` の数が `</table>` より多い。コメントの中は数えない）を見つけたら、同じ親の後続のノードを `</table>` で閉じるまで集める。HTML ブロックはそのまま、Markdown のノードは目印の要素（`<md2doc4j-markdown data-index="n">`）に置き換えて 1 つの HTML にし、jsoup で解析する。
+- 目印の位置で、その Markdown のノードを通常どおり出力する。セルの中なら段落スタイルは Table Text、画像・図はセルの幅に縮小、Markdown の表は入れ子の表になる。集めたノードは、通常の巡回では飛ばす（`visitChildren` で除く。巡回中に AST を変更しない）。
+- 列幅の計算には、セルの中の Markdown の文字も含める。
+- `</table>` がないまま親の終わりに達した場合は、そこまでを表として出力し、警告する。
+- 対象は表だけ。`<details>` や `<div>` の中の Markdown は従来どおり（開始と終了の HTML ブロックを別々に処理し、間の Markdown はそのまま出力するので、結果は同じになる）。
 

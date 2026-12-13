@@ -47,3 +47,39 @@
   </tr>
   <tr><td bgcolor="lightyellow">コード</td><td><pre>mvn verify</pre></td></tr>
 </table>
+
+## セルの中に Markdown を書く（GitHub の README の書き方）
+
+`<td>` の後に空行を入れると、セルの中に Markdown を書けます。
+
+<table>
+<tr>
+<th width="50%">Markdown</th>
+<th>結果</th>
+</tr>
+<tr>
+<td>
+
+**太字**、`コード`、[リンク](https://github.com/naofum/md2doc4j)
+
+1. 番号付き
+2. リスト
+
+| 入れ子 | の表 |
+|---|---|
+| a | b |
+
+</td>
+<td>
+
+```mermaid
+flowchart LR
+  A[Markdown] --> B[Word]
+```
+
+> [!NOTE]
+> セルの中の Alerts
+
+</td>
+</tr>
+</table>

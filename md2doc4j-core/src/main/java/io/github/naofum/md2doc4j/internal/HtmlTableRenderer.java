@@ -85,6 +85,11 @@ final class HtmlTableRenderer {
     /** セルの中身を出力する（HtmlBlockRenderer）。 */
     interface CellRenderer {
         void render(Element cell, XWPFTableCell target, int width, ParagraphAlignment alignment, boolean header);
+
+        /** 列幅の計算に使うセルの文字（セルの中の Markdown の文字も含める）。 */
+        default String text(Element cell) {
+            return cell.text();
+        }
     }
 
     HtmlTableRenderer(DocxRenderer renderer, CellRenderer cellRenderer) {
@@ -152,7 +157,7 @@ final class HtmlTableRenderer {
         int available = renderer.availableWidth();
         Integer declared = length(first(table.attr("width"), tableStyle.get("width")), available);
         int[] widths = columnWidths(grid, columns, declared != null ? Math.min(declared, available * 4) : available,
-                declared == null, available);
+                declared == null, available, cellRenderer);
         int total = 0;
         for (int w : widths) {
             total += w;
@@ -256,6 +261,12 @@ final class HtmlTableRenderer {
                 }
                 c += span;
             }
+            if (wordRow.isRepeatHeader()) {
+                // 見出し行だけがページの末尾に残らないよう、次の行と同じページに置く
+                for (XWPFTableCell cell : wordRow.getTableCells()) {
+                    cell.getParagraphs().forEach(p -> p.setKeepNext(true));
+                }
+            }
         }
     }
 
@@ -336,7 +347,8 @@ final class HtmlTableRenderer {
      * @param target       表の幅（twip）
      * @param fitToContent 表の幅の指定がない（すべての列に幅の指定があれば、その合計を表の幅にする）
      */
-    private static int[] columnWidths(Cell[][] grid, int columns, int target, boolean fitToContent, int available) {
+    private static int[] columnWidths(Cell[][] grid, int columns, int target, boolean fitToContent, int available,
+                                      CellRenderer cellRenderer) {
         Integer[] fixed = new Integer[columns];
         double[] weight = new double[columns];
         for (Cell[] row : grid) {
@@ -350,7 +362,7 @@ final class HtmlTableRenderer {
                 if (w != null) {
                     fixed[c] = Math.max(fixed[c] == null ? 0 : fixed[c], w);
                 }
-                weight[c] = Math.max(weight[c], textWeight(cell.element.text()));
+                weight[c] = Math.max(weight[c], textWeight(cellRenderer.text(cell.element)));
             }
         }
         int fixedTotal = 0;

@@ -2,7 +2,7 @@
 
 Markdown（GitHub Flavored Markdown）を Word の `.docx` に変換する Java ライブラリ / CLI / Maven プラグインです。
 
-> **開発中**: フェーズ5（テンプレートなしの体裁指定）まで完了しました。見出し・段落・強調・リスト・タスクリスト・引用・コード・リンク・画像・表・脚注・Alerts・HTML の一部（HTML の表はセルの結合・入れ子にも対応。例: [samples/html-tables.md](samples/html-tables.md)）・Mermaid 図（23 種類を確認）・PlantUML 図（Apache-2.0 版を使用）を変換でき、図は Word ではベクター表示になります。YAML でスタイルや図のテーマを指定できます。テンプレートは `.docx` / `.dotx` に対応し、Maven プラグインでディレクトリ単位の一括変換ができます。テンプレートがなくても、設定ファイルで用紙・余白・フォント・見出しの色と番号、ヘッダー・フッター（ページ番号）、表紙、目次、改ページを指定でき、Front Matter は文書のプロパティになります（例: [samples/layout.md](samples/layout.md) と [samples/layout.yaml](samples/layout.yaml)）。計画は [docs/PLAN.md](docs/PLAN.md)、進捗は [docs/TODO.md](docs/TODO.md) を参照してください。
+> **開発中**: フェーズ5（テンプレートなしの体裁指定）まで完了しました。見出し・段落・強調・リスト・タスクリスト・引用・コード・リンク・画像・表・脚注・Alerts・HTML の一部（HTML の表はセルの結合・入れ子、GitHub と同じくセルの中の Markdown にも対応。例: [samples/html-tables.md](samples/html-tables.md)）・Mermaid 図（23 種類を確認）・PlantUML 図（Apache-2.0 版を使用）を変換でき、図は Word ではベクター表示になります。YAML でスタイルや図のテーマを指定できます。テンプレートは `.docx` / `.dotx` に対応し、Maven プラグインでディレクトリ単位の一括変換ができます。テンプレートがなくても、設定ファイルで用紙・余白・フォント・見出しの色と番号、ヘッダー・フッター（ページ番号）、表紙、目次、改ページを指定でき、Front Matter は文書のプロパティになります（例: [samples/layout.md](samples/layout.md) と [samples/layout.yaml](samples/layout.yaml)）。計画は [docs/PLAN.md](docs/PLAN.md)、進捗は [docs/TODO.md](docs/TODO.md) を参照してください。
 
 ## 入手
 

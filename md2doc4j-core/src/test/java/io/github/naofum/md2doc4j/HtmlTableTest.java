@@ -62,6 +62,8 @@ class HtmlTableTest {
             assertThat(table.getStyleID()).isEqualTo("TableGrid");
             assertThat(table.getNumberOfRows()).isEqualTo(3);
             assertThat(table.getRow(0).isRepeatHeader()).isTrue();
+            // 見出し行は次の行と同じページに置く
+            assertThat(table.getRow(0).getCell(0).getParagraphs().get(0).getCTP().getPPr().isSetKeepNext()).isTrue();
             assertThat(isOn(table.getCTTbl().getTblPr().getTblLook().getFirstRow())).isTrue();
             assertThat(cellText(table, 0)).containsExactly("名前", "説明");
             assertThat(table.getRow(0).getCell(0).getParagraphs().get(0).getRuns().get(0).isBold()).isTrue();
@@ -231,6 +233,161 @@ class HtmlTableTest {
                 .convert("本文[^1]\n\n[^1]: 注\n\n    <table>\n    <tr><td>x</td></tr>\n    </table>\n",
                         new ByteArrayOutputStream());
         assertThat(result.warnings()).containsExactly("Tables in footnotes are not supported");
+    }
+
+    // ---- 表の中の Markdown（空行で分かれた HTML ブロック） ----
+
+    @Test
+    void markdownInsideCellsSplitByBlankLines() throws Exception {
+        String markdown = """
+                <table>
+                <tr>
+                <th>機能</th>
+                <th>説明</th>
+                </tr>
+                <tr>
+                <td>
+
+                **太字** と `code`
+
+                - 項目 1
+                - 項目 2
+
+                </td>
+                <td>
+
+                ```java
+                System.out.println();
+                ```
+
+                </td>
+                </tr>
+                </table>
+
+                後の段落
+                """;
+
+        try (XWPFDocument doc = convert(markdown)) {
+            List<IBodyElement> body = doc.getBodyElements();
+            assertThat(body).hasSize(2);
+            XWPFTable table = (XWPFTable) body.get(0);
+            assertThat(table.getNumberOfRows()).isEqualTo(2);
+            assertThat(cellText(table, 0)).containsExactly("機能", "説明");
+
+            XWPFTableCell left = table.getRow(1).getCell(0);
+            assertThat(left.getParagraphs()).extracting(XWPFParagraph::getStyle)
+                    .containsExactly("TableText", "ListParagraph", "ListParagraph");
+            assertThat(left.getParagraphs().get(0).getText()).isEqualTo("太字 と code");
+            assertThat(left.getParagraphs().get(0).getRuns().get(0).isBold()).isTrue();
+            assertThat(left.getParagraphs().get(1).getNumID()).isNotNull();
+
+            XWPFTableCell right = table.getRow(1).getCell(1);
+            assertThat(right.getParagraphs()).extracting(XWPFParagraph::getStyle).containsExactly("SourceCode");
+            assertThat(right.getText()).isEqualTo("System.out.println();");
+
+            XWPFParagraph after = (XWPFParagraph) body.get(1);
+            assertThat(after.getText()).isEqualTo("後の段落");
+            assertThat(after.getStyle()).isEqualTo("Normal");
+        }
+    }
+
+    @Test
+    void markdownTableInsideHtmlCellBecomesNestedTable() throws Exception {
+        String markdown = """
+                <table><tr><td>
+
+                | キー | 値 |
+                |---|---|
+                | page.size | A4 |
+
+                表の後の文
+
+                </td></tr></table>
+                """;
+
+        try (XWPFDocument doc = convert(markdown)) {
+            assertThat(doc.getTables()).hasSize(1);
+            XWPFTableCell cell = doc.getTables().get(0).getRow(0).getCell(0);
+            List<IBodyElement> elements = cell.getBodyElements();
+            // 先頭の空の段落は除かれ、表の後の文は表の後に出る
+            assertThat(elements.get(0)).isInstanceOf(XWPFTable.class);
+            XWPFTable nested = (XWPFTable) elements.get(0);
+            assertThat(cellText(nested, 1)).containsExactly("page.size", "A4");
+            assertThat(nested.getStyleID()).isEqualTo("TableGrid");
+            assertThat(elements.get(elements.size() - 1)).isInstanceOf(XWPFParagraph.class);
+            assertThat(((XWPFParagraph) elements.get(elements.size() - 1)).getText()).isEqualTo("表の後の文");
+        }
+    }
+
+    @Test
+    void diagramInsideHtmlCellIsScaledToCell() throws Exception {
+        String markdown = """
+                <table><tr><td width="50%">
+
+                ```mermaid
+                graph TD; A-->B;
+                ```
+
+                </td><td>説明</td></tr></table>
+                """;
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        ConversionResult result = Md2Docx.builder().diagramRenderer(new WideDiagramRenderer())
+                .diagramCache(Md2Docx.DiagramCache.NONE).build().convert(markdown, out);
+
+        assertThat(result.warnings()).isEmpty();
+        try (XWPFDocument doc = new XWPFDocument(new ByteArrayInputStream(out.toByteArray()))) {
+            XWPFTableCell cell = doc.getTables().get(0).getRow(0).getCell(0);
+            XWPFParagraph figure = cell.getParagraphs().get(0);
+            assertThat(figure.getStyle()).isEqualTo("Figure");
+            var picture = figure.getRuns().stream().flatMap(r -> r.getEmbeddedPictures().stream()).findFirst()
+                    .orElseThrow();
+            // 本文の半分（約 241pt）から余白を除いた幅に収まる
+            assertThat(picture.getWidth()).isLessThan(235.0);
+        }
+    }
+
+    @Test
+    void unclosedTableConsumesTheRestWithWarning() throws Exception {
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        ConversionResult result = Md2Docx.builder().diagramRenderer(Md2Docx.RENDERER_NONE).build()
+                .convert("<table><tr><td>\n\n段落\n\n# 見出し\n", out);
+
+        assertThat(result.warnings()).singleElement().asString().contains("not closed");
+        try (XWPFDocument doc = new XWPFDocument(new ByteArrayInputStream(out.toByteArray()))) {
+            XWPFTableCell cell = doc.getTables().get(0).getRow(0).getCell(0);
+            assertThat(cell.getParagraphs()).extracting(XWPFParagraph::getText).containsExactly("段落", "見出し");
+            assertThat(doc.getParagraphs()).isEmpty();
+        }
+    }
+
+    /** 横長の図（セルの幅に縮小されることの確認用）。 */
+    private static final class WideDiagramRenderer implements io.github.naofum.md2doc4j.spi.DiagramRenderer {
+
+        @Override
+        public String name() {
+            return "wide";
+        }
+
+        @Override
+        public boolean supports(String language) {
+            return "mermaid".equals(language);
+        }
+
+        @Override
+        public boolean isAvailable() {
+            return true;
+        }
+
+        @Override
+        public io.github.naofum.md2doc4j.spi.RenderedDiagram render(io.github.naofum.md2doc4j.spi.DiagramRequest request) {
+            try {
+                ByteArrayOutputStream png = new ByteArrayOutputStream();
+                ImageIO.write(new BufferedImage(1200, 100, BufferedImage.TYPE_INT_RGB), "png", png);
+                return new io.github.naofum.md2doc4j.spi.RenderedDiagram(png.toByteArray(), null, 1200, 100);
+            } catch (java.io.IOException e) {
+                throw new java.io.UncheckedIOException(e);
+            }
+        }
     }
 
     // ---- 補助 ----

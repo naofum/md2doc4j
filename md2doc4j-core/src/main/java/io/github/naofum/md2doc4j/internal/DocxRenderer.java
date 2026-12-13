@@ -120,6 +120,9 @@ public final class DocxRenderer extends AbstractVisitor {
     /** 目次・改ページを表す HTML のコメント（{@code <!-- toc -->} 〜 {@code <!-- tocstop -->} は markdown-toc の形式） */
     private static final Pattern COMMENT_MARKER = Pattern.compile(
             "(?is)\\s*<!--\\s*(toc|tocstop|pagebreak|page-break|newpage)\\s*-->\\s*");
+    private static final Pattern HTML_COMMENT = Pattern.compile("(?s)<!--.*?-->");
+    /** {@code <table ...>}（group(1) が空）と {@code </table>}（group(1) が {@code /}） */
+    private static final Pattern TABLE_TAG = Pattern.compile("(?i)<(/?)table(?=[\\s>/])");
 
     private final XWPFDocument document;
     private final Path baseDirectory;
@@ -157,6 +160,12 @@ public final class DocxRenderer extends AbstractVisitor {
     private boolean pageBreakPending;
     /** HTML の表のセルの中を出力中なら、そのセルの幅（twip）。セルの外では 0 */
     private int cellWidth;
+    /** HTML の表のセルの中を出力中なら、そのセル（Markdown の表を入れ子にする先） */
+    private XWPFTableCell cellTarget;
+    /** セルの最初の（空の）段落がまだ使われていない */
+    private boolean cellFirstParagraphFree;
+    /** HTML の表にまとめて出力したため、巡回では飛ばすノード */
+    private final Set<Node> consumed = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
 
     // ---- インラインの文脈 ----
     private XWPFParagraph paragraph;
@@ -472,7 +481,74 @@ public final class DocxRenderer extends AbstractVisitor {
             }
             return;
         }
+        if (renderSplitTable(htmlBlock)) {
+            return;
+        }
         new HtmlBlockRenderer(this).render(htmlBlock.getLiteral());
+    }
+
+    /**
+     * 閉じていない {@code <table>} を含む HTML ブロックなら、{@code </table>} までの後続のノード（HTML ブロックと Markdown）を
+     * まとめて 1 つの HTML として出力する。
+     *
+     * <p>GitHub の README によくある書き方（{@code <td>} の後に空行を入れてセルの中に Markdown を書く）では、
+     * CommonMark の規則で HTML ブロックが空行で終わるため、表が複数の HTML ブロックと Markdown の段落に分かれる。
+     * 間の Markdown は目印の要素に置き換え、セルの中で Markdown として出力する（D-045）。</p>
+     *
+     * @return まとめて出力した場合 {@code true}
+     */
+    private boolean renderSplitTable(HtmlBlock htmlBlock) {
+        int depth = tableDepth(htmlBlock.getLiteral());
+        if (depth <= 0) {
+            return false;
+        }
+        StringBuilder html = new StringBuilder(htmlBlock.getLiteral());
+        List<Node> markdown = new ArrayList<>();
+        for (Node node = htmlBlock.getNext(); node != null && depth > 0; node = node.getNext()) {
+            consumed.add(node);
+            html.append('\n');
+            if (node instanceof HtmlBlock next) {
+                html.append(next.getLiteral());
+                depth += tableDepth(next.getLiteral());
+            } else {
+                html.append(HtmlBlockRenderer.markdownPlaceholder(markdown.size()));
+                markdown.add(node);
+            }
+        }
+        if (depth > 0) {
+            warnings.add("HTML <table> is not closed; the rest of the section is treated as part of the table");
+        }
+        new HtmlBlockRenderer(this, markdown).render(html.toString());
+        return true;
+    }
+
+    /** {@code <table>} の数から {@code </table>} の数を引いたもの（コメントの中は数えない）。 */
+    private static int tableDepth(String html) {
+        String text = HTML_COMMENT.matcher(html).replaceAll("");
+        int depth = 0;
+        Matcher m = TABLE_TAG.matcher(text);
+        while (m.find()) {
+            depth += m.group(1).isEmpty() ? 1 : -1;
+        }
+        return depth;
+    }
+
+    /** HtmlBlockRenderer から: まとめた HTML の中の Markdown のノードを出力する。 */
+    void renderMarkdown(Node node) {
+        node.accept(this);
+    }
+
+    /** まとめて出力したため、巡回では飛ばすノード。 */
+    @Override
+    protected void visitChildren(Node parent) {
+        Node node = parent.getFirstChild();
+        while (node != null) {
+            Node next = node.getNext();
+            if (!consumed.contains(node)) {
+                node.accept(this);
+            }
+            node = next;
+        }
     }
 
     // ---- 表紙・目次・改ページ ----
@@ -664,15 +740,24 @@ public final class DocxRenderer extends AbstractVisitor {
             return;
         }
         int[] widths = columnWidths(rows, columns);
-        if (pageBreakPending) {
-            // 表の段落の改ページ指定は効かないため、改ページ用の小さな段落を前に置く
-            XWPFParagraph spacer = newBlock(StyleResolver.NORMAL);
-            spacer.setSpacingBefore(0);
-            spacer.setSpacingAfter(0);
-            spacer.setSpacingBetween(4, LineSpacingRule.EXACT);
+        XWPFTable table;
+        if (cellTarget == null) {
+            if (pageBreakPending) {
+                // 表の段落の改ページ指定は効かないため、改ページ用の小さな段落を前に置く
+                XWPFParagraph spacer = newBlock(StyleResolver.NORMAL);
+                spacer.setSpacingBefore(0);
+                spacer.setSpacingAfter(0);
+                spacer.setSpacingBetween(4, LineSpacingRule.EXACT);
+            }
+            table = document.createTable(rows.size(), columns);
+        } else {
+            // HTML の表のセルの中の Markdown の表は、入れ子の表にする
+            table = new XWPFTable(cellTarget.getCTTc().addNewTbl(), cellTarget, rows.size(), columns);
+            cellTarget.insertTable(cellTarget.getTables().size(), table);
+            cellFirstParagraphFree = false;
         }
-        XWPFTable table = document.createTable(rows.size(), columns);
-        CTTblPr tblPr = table.getCTTbl().getTblPr();
+        CTTblPr tblPr = table.getCTTbl().getTblPr() != null ? table.getCTTbl().getTblPr()
+                : table.getCTTbl().addNewTblPr();
         if (tblPr.isSetTblBorders()) {
             // 罫線は表スタイルに任せる
             tblPr.unsetTblBorders();
@@ -747,7 +832,7 @@ public final class DocxRenderer extends AbstractVisitor {
             total += weight[c];
         }
         int[] widths = new int[columns];
-        int available = page.textWidth();
+        int available = cellWidth > 0 ? availableWidth() : page.textWidth();
         for (int c = 0; c < columns; c++) {
             widths[c] = (int) Math.round(available * weight[c] / total);
         }
@@ -1243,12 +1328,15 @@ public final class DocxRenderer extends AbstractVisitor {
         }
         XWPFTable table = new XWPFTable(cell.getCTTc().addNewTbl(), cell);
         cell.insertTable(cell.getTables().size(), table);
+        // セルの最初の（空の）段落は表より前にあるため、以降の段落は表の後に作る
+        cellFirstParagraphFree = false;
         return table;
     }
 
     /** セルの中の出力の前の状態（{@link #exitCell} で戻す）。 */
     record CellState(Supplier<XWPFParagraph> paragraphs, Deque<BigInteger> lists, int quoteDepth, String alertStyle,
-                     int cellWidth, XWPFParagraph paragraph) {
+                     int cellWidth, XWPFTableCell cellTarget, boolean cellFirstParagraphFree,
+                     XWPFParagraph paragraph) {
     }
 
     /**
@@ -1258,11 +1346,11 @@ public final class DocxRenderer extends AbstractVisitor {
      */
     CellState enterCell(XWPFTableCell cell, int width) {
         CellState saved = new CellState(paragraphs, new ArrayDeque<>(lists), quoteDepth, alertStyle, cellWidth,
-                paragraph);
-        boolean[] first = {true};
+                cellTarget, cellFirstParagraphFree, paragraph);
+        cellFirstParagraphFree = true;
         paragraphs = () -> {
-            if (first[0]) {
-                first[0] = false;
+            if (cellFirstParagraphFree) {
+                cellFirstParagraphFree = false;
                 return cell.getParagraphs().get(0);
             }
             return cell.addParagraph();
@@ -1271,6 +1359,7 @@ public final class DocxRenderer extends AbstractVisitor {
         quoteDepth = 0;
         alertStyle = null;
         cellWidth = width;
+        cellTarget = cell;
         paragraph = null;
         return saved;
     }
@@ -1282,6 +1371,8 @@ public final class DocxRenderer extends AbstractVisitor {
         quoteDepth = saved.quoteDepth();
         alertStyle = saved.alertStyle();
         cellWidth = saved.cellWidth();
+        cellTarget = saved.cellTarget();
+        cellFirstParagraphFree = saved.cellFirstParagraphFree();
         paragraph = saved.paragraph();
     }
 

@@ -26,6 +26,7 @@ import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTHyperlink;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
+import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import java.util.regex.Matcher;
@@ -61,13 +62,31 @@ final class HtmlBlockRenderer {
             "(?i)(?:page-)?break-(before|after)\\s*:\\s*(?:always|page|left|right)");
 
     private final DocxRenderer renderer;
+    /** まとめた HTML の中の Markdown のノード（目印の要素の番号の順） */
+    private final List<org.commonmark.node.Node> markdown;
     private final Deque<ParagraphAlignment> alignments = new ArrayDeque<>();
     private XWPFParagraph open;
     /** 出力中の表のセル（入れ子の表の作成先）。セルの外では {@code null} */
     private XWPFTableCell currentCell;
 
+    /** まとめた HTML の中で Markdown のノードの位置を表す要素（jsoup は未知の要素をそのまま残す） */
+    private static final String MARKDOWN_TAG = "md2doc4j-markdown";
+
     HtmlBlockRenderer(DocxRenderer renderer) {
+        this(renderer, List.of());
+    }
+
+    /**
+     * @param markdown HTML の中の目印（{@link #markdownPlaceholder}）の位置に出力する Markdown のノード
+     */
+    HtmlBlockRenderer(DocxRenderer renderer, List<org.commonmark.node.Node> markdown) {
         this.renderer = renderer;
+        this.markdown = markdown;
+    }
+
+    /** {@code index} 番目の Markdown のノードの位置を表す HTML。 */
+    static String markdownPlaceholder(int index) {
+        return "<" + MARKDOWN_TAG + " data-index=\"" + index + "\"></" + MARKDOWN_TAG + ">";
     }
 
     void render(String html) {
@@ -108,6 +127,10 @@ final class HtmlBlockRenderer {
 
     private void element(Element e) {
         String name = e.normalName();
+        if (name.equals(MARKDOWN_TAG)) {
+            markdownNode(e);
+            return;
+        }
         if (SKIP.contains(name)) {
             return;
         }
@@ -224,13 +247,57 @@ final class HtmlBlockRenderer {
         renderer.endList();
     }
 
+    /** 目印の位置に Markdown のノードを出力する（セルの中ならセルの段落として）。 */
+    private void markdownNode(Element e) {
+        int index;
+        try {
+            index = Integer.parseInt(e.attr("data-index"));
+        } catch (NumberFormatException ex) {
+            return;
+        }
+        if (index < 0 || index >= markdown.size()) {
+            return;
+        }
+        close();
+        renderer.renderMarkdown(markdown.get(index));
+        renderer.setCurrentParagraph(null);
+    }
+
     private void table(Element e) {
         close();
         if (renderer.inFootnote()) {
             renderer.warn("Tables in footnotes are not supported");
             return;
         }
-        new HtmlTableRenderer(renderer, this::renderCell).render(e, currentCell);
+        new HtmlTableRenderer(renderer, new HtmlTableRenderer.CellRenderer() {
+            @Override
+            public void render(Element cell, XWPFTableCell target, int width, ParagraphAlignment alignment,
+                               boolean header) {
+                renderCell(cell, target, width, alignment, header);
+            }
+
+            @Override
+            public String text(Element cell) {
+                return cellText(cell);
+            }
+        }).render(e, currentCell);
+    }
+
+    /** セルの文字（目印の位置の Markdown の文字を含める）。 */
+    private String cellText(Element cell) {
+        StringBuilder sb = new StringBuilder(cell.text());
+        for (Element placeholder : cell.getElementsByTag(MARKDOWN_TAG)) {
+            try {
+                int index = Integer.parseInt(placeholder.attr("data-index"));
+                if (index >= 0 && index < markdown.size()) {
+                    // 長い文は折り返されるため、列幅の比率は columnWidths で上限を設けている
+                    sb.append(' ').append(HeadingAnchors.textOf(markdown.get(index)));
+                }
+            } catch (NumberFormatException ignored) {
+                // 目印でない
+            }
+        }
+        return sb.toString();
     }
 
     /** セルの中身（文字・段落・リスト・画像・入れ子の表）を、セルの段落として出力する。 */

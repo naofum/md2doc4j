@@ -62,7 +62,7 @@
 - [x] 罫線付きのブロック（コード・引用・Alerts）が続く場合に小さな空き段落を入れて、Word で枠が結合しないようにする
 - [ ] テンプレートの番号定義（リスト用のスタイル・番号）の再利用
 - [x] HTML の表の変換（`HtmlTableRenderer`、D-044）: `thead` / `tbody` / `tfoot`、`colspan` / `rowspan`（`rowspan="0"` を含む）、セルの中の段落・リスト・`pre`・画像（セルの幅に縮小）・入れ子の表、`caption`、`width` / `align` / `valign` / `bgcolor` / CSS、`border="0"`。Word・LibreOffice で確認（`samples/html-tables.md`）
-- [ ] HTML の表の中の Markdown（`<td>` の後の空行で HTML ブロックが分かれる書き方）。現在は表が分かれて出力される
+- [x] HTML の表の中の Markdown（`<td>` の後の空行で HTML ブロックが分かれる書き方。D-045）: 段落・リスト・コード・Markdown の表（入れ子の表）・Mermaid 図（セルの幅に縮小）・Alerts。Word・LibreOffice で確認
 
 ## フェーズ3: Mermaid ✅ 完了
 
