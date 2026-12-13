@@ -137,14 +137,18 @@ class GfmFeaturesTest {
                 </details>
 
                 <table><tr><td>x</td></tr></table>
+
+                <form><input name="q"></form>
                 """;
         Path input = dir.resolve("in.md");
         Files.writeString(input, markdown);
         Path output = dir.resolve("out.docx");
         ConversionResult result = Md2Docx.builder().diagramRenderer(Md2Docx.RENDERER_NONE).build().convert(input, output);
 
-        assertThat(result.warnings()).containsExactly("HTML <table> is not converted");
+        assertThat(result.warnings()).containsExactly("HTML <form> is not converted");
         try (XWPFDocument doc = new XWPFDocument(Files.newInputStream(output))) {
+            assertThat(doc.getTables()).singleElement().extracting(t -> t.getRow(0).getCell(0).getText())
+                    .isEqualTo("x");
             List<XWPFParagraph> ps = doc.getParagraphs();
             assertThat(ps.get(0).getAlignment()).isEqualTo(ParagraphAlignment.CENTER);
             var picture = ps.get(0).getRuns().stream().flatMap(x -> x.getEmbeddedPictures().stream()).findFirst()

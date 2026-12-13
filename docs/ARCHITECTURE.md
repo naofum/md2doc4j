@@ -107,6 +107,7 @@ Markdown 要素ごとに内蔵スタイルの styleId を使い、次の順で�
 | 水平線 | `HorizontalRule` | `Horizontal Rule` | 段落（独自） |
 | 表 | `TableGrid` | `Table Grid` | 表 |
 | 表のセル | `TableText` | `Table Text` | 段落（独自） |
+| 表の表題（HTML の `caption`） | `Caption` | `caption` | 段落 |
 | 脚注の本文 / 脚注番号 | `FootnoteText` / `FootnoteReference` | `footnote text` / `footnote reference` | 段落 / 文字 |
 | `<kbd>` | `KeyboardChar` | `Keyboard Char` | 文字（独自） |
 | Alerts | `AlertNote` / `AlertTip` / `AlertImportant` / `AlertWarning` / `AlertCaution` | `Alert Note` など | 段落（独自） |

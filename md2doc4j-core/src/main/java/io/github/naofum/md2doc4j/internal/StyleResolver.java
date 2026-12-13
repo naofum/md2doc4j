@@ -82,6 +82,8 @@ public final class StyleResolver {
     public static final String COVER_TEXT = "CoverText";
     /** ヘッダー */
     public static final String HEADER = "Header";
+    /** 表の表題（HTML の {@code caption}） */
+    public static final String CAPTION = "Caption";
     /** フッター */
     public static final String FOOTER = "Footer";
 
@@ -108,7 +110,7 @@ public final class StyleResolver {
             Map.entry("alertcaution", "AlertCaution"),
             Map.entry("title", TITLE), Map.entry("subtitle", "Subtitle"), Map.entry("cover", "CoverText"),
             Map.entry("covertext", "CoverText"), Map.entry("header", "Header"), Map.entry("footer", "Footer"),
-            Map.entry("toc", "TOC1"), Map.entry("tocheading", "TOCHeading"));
+            Map.entry("toc", "TOC1"), Map.entry("tocheading", "TOCHeading"), Map.entry("caption", "Caption"));
 
     private static final String DEFAULT_STYLES = "default-styles.xml";
     private static final CTStyles DEFAULTS = loadDefaults();

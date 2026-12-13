@@ -53,7 +53,7 @@
 - [x] 脚注（Word の脚注。区切り線つきの脚注パートを作成。脚注内の表・画像・図は未対応で警告）
 - [x] Alerts（NOTE / TIP / IMPORTANT / WARNING / CAUTION、色付きの左罫線と見出し。見出しの文字は設定で変更可）
 - [x] インライン HTML（`<sup>`, `<sub>`, `<kbd>`, `<b>`, `<i>`, `<u>`, `<s>`, `<mark>`, `<code>`, `<a>`, `<img width>`, `<br>`）
-- [x] HTML ブロック（jsoup: `<p align>`, `<div>`, `<img>`, `<details>` / `<summary>`, `<h1>`〜, `<ul>` / `<ol>`, `<pre>`, `<hr>`。`<table>` などは警告）
+- [x] HTML ブロック（jsoup: `<p align>`, `<div>`, `<img>`, `<details>` / `<summary>`, `<h1>`〜, `<ul>` / `<ol>`, `<pre>`, `<hr>`, `<table>`。動画・フォームなどは警告）
 - [x] テンプレート読込（本文削除・sectPr 保持）
 - [x] StyleResolver（styleId / 組み込み名 / 内蔵定義の追加）
 - [x] 表のセル幅の調整（内容の文字数に比例）
@@ -61,7 +61,8 @@
 - [x] 他の `.md` へのリンクを `.docx` へのリンクに変換（CLI `--md-links-to-docx`、Maven プラグインは既定で有効）
 - [x] 罫線付きのブロック（コード・引用・Alerts）が続く場合に小さな空き段落を入れて、Word で枠が結合しないようにする
 - [ ] テンプレートの番号定義（リスト用のスタイル・番号）の再利用
-- [ ] HTML の表の変換
+- [x] HTML の表の変換（`HtmlTableRenderer`、D-044）: `thead` / `tbody` / `tfoot`、`colspan` / `rowspan`（`rowspan="0"` を含む）、セルの中の段落・リスト・`pre`・画像（セルの幅に縮小）・入れ子の表、`caption`、`width` / `align` / `valign` / `bgcolor` / CSS、`border="0"`。Word・LibreOffice で確認（`samples/html-tables.md`）
+- [ ] HTML の表の中の Markdown（`<td>` の後の空行で HTML ブロックが分かれる書き方）。現在は表が分かれて出力される
 
 ## フェーズ3: Mermaid ✅ 完了
 

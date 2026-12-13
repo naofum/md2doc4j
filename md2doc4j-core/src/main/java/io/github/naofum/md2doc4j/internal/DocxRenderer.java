@@ -155,6 +155,8 @@ public final class DocxRenderer extends AbstractVisitor {
     private final Supplier<XWPFParagraph> bodyParagraphs;
     /** 次に作る本文のブロックの前で改ページする */
     private boolean pageBreakPending;
+    /** HTML の表のセルの中を出力中なら、そのセルの幅（twip）。セルの外では 0 */
+    private int cellWidth;
 
     // ---- インラインの文脈 ----
     private XWPFParagraph paragraph;
@@ -593,6 +595,8 @@ public final class DocxRenderer extends AbstractVisitor {
             effective = StyleResolver.QUOTE;
         } else if (plain && inFootnote) {
             effective = StyleResolver.FOOTNOTE_TEXT;
+        } else if (plain && cellWidth > 0) {
+            effective = StyleResolver.TABLE_TEXT;
         }
         String styleId = styles.resolve(effective);
         p.setStyle(styleId);
@@ -1166,7 +1170,9 @@ public final class DocxRenderer extends AbstractVisitor {
         double widthPt = Units.pixelToPoints(widthPx);
         double heightPt = Units.pixelToPoints(heightPx);
         double indentPt = (lists.size() * ListNumbering.LEVEL_INDENT + quoteDepth * QUOTE_INDENT) / 20.0;
-        double maxWidth = Math.max(72, page.textWidth() / 20.0 - indentPt);
+        // 表のセルの中では、セルの幅（左右の余白を除く）に収める
+        double areaPt = cellWidth > 0 ? (cellWidth - 2 * HtmlTableRenderer.CELL_MARGIN) / 20.0 : page.textWidth() / 20.0;
+        double maxWidth = Math.max(36, areaPt - indentPt);
         double maxHeight = page.textHeight() / 20.0 * 0.9;
         double scale = Math.min(1.0, Math.min(maxWidth / widthPt, maxHeight / heightPt));
         XWPFPicture picture = run.addPicture(new ByteArrayInputStream(data), type, fileName,
@@ -1202,6 +1208,82 @@ public final class DocxRenderer extends AbstractVisitor {
     }
 
     // ---- HtmlBlockRenderer から使う ----
+
+    StyleResolver styles() {
+        return styles;
+    }
+
+    boolean inFootnote() {
+        return inFootnote;
+    }
+
+    /** 表を置ける幅（twip）。セルの中ならセルの幅から余白を除いたもの。 */
+    int availableWidth() {
+        if (cellWidth > 0) {
+            return Math.max(720, cellWidth - 2 * HtmlTableRenderer.CELL_MARGIN);
+        }
+        return Math.max(720, page.textWidth() - lists.size() * ListNumbering.LEVEL_INDENT - quoteDepth * QUOTE_INDENT);
+    }
+
+    /**
+     * 表を作る（1 行 1 列）。本文なら改ページの指定を処理し、セルの中なら入れ子の表にする。
+     *
+     * @param cell 入れ子にする場合のセル（本文なら {@code null}）
+     */
+    XWPFTable newTable(XWPFTableCell cell) {
+        if (cell == null) {
+            if (pageBreakPending) {
+                // 表の段落の改ページ指定は効かないため、改ページ用の小さな段落を前に置く
+                XWPFParagraph spacer = newBlock(StyleResolver.NORMAL);
+                spacer.setSpacingBefore(0);
+                spacer.setSpacingAfter(0);
+                spacer.setSpacingBetween(4, LineSpacingRule.EXACT);
+            }
+            return document.createTable();
+        }
+        XWPFTable table = new XWPFTable(cell.getCTTc().addNewTbl(), cell);
+        cell.insertTable(cell.getTables().size(), table);
+        return table;
+    }
+
+    /** セルの中の出力の前の状態（{@link #exitCell} で戻す）。 */
+    record CellState(Supplier<XWPFParagraph> paragraphs, Deque<BigInteger> lists, int quoteDepth, String alertStyle,
+                     int cellWidth, XWPFParagraph paragraph) {
+    }
+
+    /**
+     * 以降の段落をセルの中に作る。セルの最初の段落（空）は、最初のブロックに使う。リスト・引用の文脈は持ち込まない。
+     *
+     * @param width セルの幅（twip）
+     */
+    CellState enterCell(XWPFTableCell cell, int width) {
+        CellState saved = new CellState(paragraphs, new ArrayDeque<>(lists), quoteDepth, alertStyle, cellWidth,
+                paragraph);
+        boolean[] first = {true};
+        paragraphs = () -> {
+            if (first[0]) {
+                first[0] = false;
+                return cell.getParagraphs().get(0);
+            }
+            return cell.addParagraph();
+        };
+        lists.clear();
+        quoteDepth = 0;
+        alertStyle = null;
+        cellWidth = width;
+        paragraph = null;
+        return saved;
+    }
+
+    void exitCell(CellState saved) {
+        paragraphs = saved.paragraphs();
+        lists.clear();
+        lists.addAll(saved.lists());
+        quoteDepth = saved.quoteDepth();
+        alertStyle = saved.alertStyle();
+        cellWidth = saved.cellWidth();
+        paragraph = saved.paragraph();
+    }
 
     XWPFParagraph currentParagraph() {
         return paragraph;

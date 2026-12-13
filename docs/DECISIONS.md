@@ -128,7 +128,7 @@
 
 ## D-023 HTML ブロックは jsoup で解析し、README でよく使う範囲だけ変換する（決定）
 
-- jsoup（MIT）で HTML ブロックを解析し、段落・見出し・画像・リンク・リスト・`<details>` などを Word の要素に変換する。表・動画・フォームなどは警告して出力しない。
+- jsoup（MIT）で HTML ブロックを解析し、段落・見出し・画像・リンク・リスト・`<details>`・表（D-044）などを Word の要素に変換する。動画・フォームなどは警告して出力しない。
 - インライン HTML（commonmark は開始タグと終了タグを別のノードにする）は、書式タグの入れ子を数えて run に反映する（`InlineFormat`）。
 
 ## D-024 脚注は Word の脚注にする（決定）
@@ -253,4 +253,15 @@
 - キャッシュは描画エンジンごとに持つ（キャッシュのキーが描画エンジンごとに違うため）。
 - `--diagram-renderer graaljs` などで名前を指定した場合や、インスタンスを渡した場合は、従来どおりそれだけを使う。
 - 描画エンジンがない言語は種類ごとに警告する（Mermaid: Java 21 以降か mmdc、PlantUML: `md2doc4j-plantuml` と `plantuml-asl`）。
+
+## D-044 HTML の表（決定）
+
+- `<table>` は Word の表にする（`HtmlTableRenderer`）。スタイルは Markdown の表と同じ（`styles.table` / `tableText`）にして見た目をそろえる。
+- セルの配置は HTML の規則に従う（行ごとに、上の行の `rowspan` で埋まったマスを飛ばして置く）。`colspan` は `gridSpan`、`rowspan` は `vMerge`（restart / continue）。`rowspan="0"` は行グループ（`thead` / `tbody` / `tfoot`）の最後まで。セルが足りない行は空のセルで埋める。結合が重なったマスは空のセルにする。列数は Word の上限（63）まで。
+- `tfoot` は表の最後に置く。`thead` の行と、すべてが `th` の先頭行は見出し行（繰り返し・表スタイルの見出しの書式）。`th` は太字（配置は指定がなければ左。Markdown の表に合わせる）。
+- 列幅: 結合のないセルの `width`（px・pt・em・%）を優先し、残りの列は文字の幅に比例させる。表の `width` がなければ本文（入れ子ならセル）の幅いっぱい。ただし全列に幅の指定があればその合計にする。
+- セルの中は HTML ブロックと同じ処理で出力する（段落・リスト・`pre`・画像・入れ子の表）。段落スタイルは Table Text。画像はセルの幅に縮小する。セルが表で始まる場合は先頭の空の段落を除き、表で終わる場合は段落を足す（Word の規則）。
+- `caption` は表の前の段落（Caption スタイル、次の段落と同じページ）。`align`（表の位置・セルの文字）、`valign`、`bgcolor` と CSS（`text-align`・`vertical-align`・`width`・`background(-color)`。色は #rgb・#rrggbb・rgb()・主な色名）。`border="0"` / `border: none` は罫線なし。
+- 脚注の中の表は、Markdown の表と同じく警告して出力しない。
+- HTML の表の中の Markdown（空行で HTML ブロックが分かれる書き方）は未対応（後で対応する）。
 

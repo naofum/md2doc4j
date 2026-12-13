@@ -17,6 +17,7 @@ package io.github.naofum.md2doc4j.internal;
 
 import org.apache.poi.xwpf.usermodel.ParagraphAlignment;
 import org.apache.poi.xwpf.usermodel.XWPFParagraph;
+import org.apache.poi.xwpf.usermodel.XWPFTableCell;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Element;
 import org.jsoup.nodes.Node;
@@ -36,11 +37,12 @@ import java.util.regex.Pattern;
  * <ul>
  *   <li>段落: {@code p}, {@code div}, {@code center} など（{@code align} 属性・{@code text-align} に対応）</li>
  *   <li>見出し {@code h1}〜{@code h6}、{@code hr}、{@code pre}、{@code ul} / {@code ol} / {@code li}</li>
+ *   <li>表 {@code table}（{@code colspan} / {@code rowspan}、セルの中のブロック・入れ子の表。{@link HtmlTableRenderer}）</li>
  *   <li>{@code details} / {@code summary}（要約を太字の段落にし、中身はそのまま出力）</li>
  *   <li>インライン: {@code img}, {@code a}, {@code br}, {@code b} / {@code strong}, {@code i} / {@code em},
  *       {@code code}, {@code kbd}, {@code sup}, {@code sub}, {@code s} / {@code del}, {@code u} / {@code ins}, {@code mark}</li>
  * </ul>
- * <p>表・動画・フォームなどは出力せず警告する。</p>
+ * <p>動画・フォームなどは出力せず警告する。</p>
  */
 final class HtmlBlockRenderer {
 
@@ -50,7 +52,7 @@ final class HtmlBlockRenderer {
     private static final Set<String> SKIP = Set.of(
             "script", "style", "template", "noscript", "head", "title", "meta", "link", "source", "track");
     private static final Set<String> UNSUPPORTED = Set.of(
-            "table", "iframe", "video", "audio", "object", "embed", "svg", "math", "canvas", "form", "input",
+            "iframe", "video", "audio", "object", "embed", "svg", "math", "canvas", "form", "input",
             "button", "select", "textarea");
     private static final Pattern TEXT_ALIGN = Pattern.compile("(?i)text-align\\s*:\\s*(left|right|center|justify)");
     private static final Pattern HEADING = Pattern.compile("h([1-6])");
@@ -61,6 +63,8 @@ final class HtmlBlockRenderer {
     private final DocxRenderer renderer;
     private final Deque<ParagraphAlignment> alignments = new ArrayDeque<>();
     private XWPFParagraph open;
+    /** 出力中の表のセル（入れ子の表の作成先）。セルの外では {@code null} */
+    private XWPFTableCell currentCell;
 
     HtmlBlockRenderer(DocxRenderer renderer) {
         this.renderer = renderer;
@@ -144,6 +148,7 @@ final class HtmlBlockRenderer {
                 renderer.writeCodeBlock(e.wholeText());
             }
             case "ul", "ol" -> list(e, "ol".equals(name));
+            case "table" -> table(e);
             case "li" -> {
                 // ul / ol の外の li は段落として扱う
                 block(e);
@@ -219,6 +224,42 @@ final class HtmlBlockRenderer {
         renderer.endList();
     }
 
+    private void table(Element e) {
+        close();
+        if (renderer.inFootnote()) {
+            renderer.warn("Tables in footnotes are not supported");
+            return;
+        }
+        new HtmlTableRenderer(renderer, this::renderCell).render(e, currentCell);
+    }
+
+    /** セルの中身（文字・段落・リスト・画像・入れ子の表）を、セルの段落として出力する。 */
+    private void renderCell(Element cell, XWPFTableCell target, int width, ParagraphAlignment alignment,
+                            boolean header) {
+        XWPFTableCell savedCell = currentCell;
+        DocxRenderer.CellState state = renderer.enterCell(target, width);
+        currentCell = target;
+        if (alignment != null) {
+            alignments.push(alignment);
+        }
+        if (header) {
+            renderer.format().bold++;
+        }
+        try {
+            children(cell);
+            close();
+        } finally {
+            if (header) {
+                renderer.format().bold--;
+            }
+            if (alignment != null) {
+                alignments.pop();
+            }
+            currentCell = savedCell;
+            renderer.exitCell(state);
+        }
+    }
+
     private void link(Element e) {
         ensureParagraph();
         CTHyperlink created = null;
@@ -274,7 +315,12 @@ final class HtmlBlockRenderer {
         if ("center".equals(e.normalName())) {
             value = "center";
         }
-        return switch (value.toLowerCase(Locale.ROOT)) {
+        return alignment(value);
+    }
+
+    /** {@code align} 属性・{@code text-align} の値（{@code center} など）を段落の配置にする。 */
+    static ParagraphAlignment alignment(String value) {
+        return switch (value.strip().toLowerCase(Locale.ROOT)) {
             case "center" -> ParagraphAlignment.CENTER;
             case "right" -> ParagraphAlignment.RIGHT;
             case "left" -> ParagraphAlignment.LEFT;
