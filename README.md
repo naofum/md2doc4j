@@ -19,19 +19,19 @@ Markdown（GitHub Flavored Markdown）を Word の `.docx` に変換する Java 
 <dependency>
   <groupId>com.github.naofum.md2doc4j</groupId>
   <artifactId>md2doc4j-core</artifactId>
-  <version>0.1.0</version>   <!-- タグ、コミットのハッシュ、master-SNAPSHOT -->
+  <version>0.3.0</version>   <!-- タグ、コミットのハッシュ、master-SNAPSHOT -->
 </dependency>
 <!-- Mermaid を Java 内で描画する場合（Java 21 以降） -->
 <dependency>
   <groupId>com.github.naofum.md2doc4j</groupId>
   <artifactId>md2doc4j-mermaid-graaljs</artifactId>
-  <version>0.1.0</version>
+  <version>0.3.0</version>
 </dependency>
 <!-- PlantUML を描画する場合（Java 17 以降。PlantUML の Apache-2.0 版 plantuml-asl も入る） -->
 <dependency>
   <groupId>com.github.naofum.md2doc4j</groupId>
   <artifactId>md2doc4j-plantuml</artifactId>
-  <version>0.1.0</version>
+  <version>0.3.0</version>
 </dependency>
 ```
 
@@ -132,7 +132,7 @@ Md2Docx.builder()
 <plugin>
   <groupId>com.github.naofum.md2doc4j</groupId>
   <artifactId>md2doc4j-maven-plugin</artifactId>
-  <version>0.1.0</version>
+  <version>0.3.0</version>
   <executions>
     <execution>
       <goals><goal>convert</goal></goals>
@@ -148,12 +148,12 @@ Md2Docx.builder()
     <dependency>
       <groupId>com.github.naofum.md2doc4j</groupId>
       <artifactId>md2doc4j-mermaid-graaljs</artifactId>
-      <version>0.1.0</version>
+      <version>0.3.0</version>
     </dependency>
     <dependency>
       <groupId>com.github.naofum.md2doc4j</groupId>
       <artifactId>md2doc4j-plantuml</artifactId>
-      <version>0.1.0</version>
+      <version>0.3.0</version>
     </dependency>
   </dependencies>
 </plugin>

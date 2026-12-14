@@ -126,7 +126,7 @@
 - [x] CLI の `--version` をマニフェストの `Implementation-Version` から表示
 - [x] `.gitattributes`（`mvnw`・`*.sh` は LF、`*.cmd` は CRLF）、ライセンスヘッダーの検査に `*.sh` と統合テストの `*.groovy` を追加
 - [x] Linux（WSL Ubuntu、JDK 21、Maven 3.9.11）で JitPack と同じ条件のビルド（47 秒、16 jar）と、JitPack 座標でのライブラリ・Maven プラグイン・CLI の動作確認（Mermaid の PNG + SVG を含む）
-- [ ] GitHub にリポジトリ `naofum/md2doc4j` を作成して push し、タグ `0.1.0` を JitPack でビルド
+- [ ] GitHub にリポジトリ `naofum/md2doc4j` を作成して push し、タグ `0.3.0` を JitPack でビルド
 - [ ] GitHub Release に CLI の配布 zip を添付
 - [ ] GitHub Actions で `mvn verify`（タグ push 時はリリースも）※ワークフロー `.github/workflows/build.yml` は追加済み（未実行）
 - [ ] Maven Central: namespace `io.github.naofum` の確認、GPG 署名、リリース用プロファイル、配布（[RELEASE.md](RELEASE.md)）
