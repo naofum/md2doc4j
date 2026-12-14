@@ -217,8 +217,9 @@
 - `cover` を指定すると、Front Matter の title（Title スタイル）、副題（Subtitle）、行（Cover Text。既定は `{author}` と `{date}`）をページの上から 4 分の 1 ほど下げて中央に並べ、次の内容を新しいページから始める。値のない行は出さない。
 - 表紙を作る場合、`page.differentFirstPage` の既定は true（表紙にヘッダー・フッターを出さない）。`frontMatter.title` より優先する。
 
-## D-040 JitPack で公開する（決定）
+## D-040 JitPack で公開する（決定 → D-046 で廃止）
 
+- `0.1.0`〜`0.3.0` は JitPack で配布した。`0.3.1` 以降は Maven Central だけで公開する（D-046）。以下は当時の内容。
 - Maven Wrapper（3.9.11）を同梱し、`jitpack.yml` で `openjdk21` と `jitpack-build.sh` を指定する。JitPack の既定の Maven や Java 8 に依存しない。
 - JitPack のマルチモジュールは groupId が `com.github.<ユーザー>.<リポジトリ>` になる。Maven プラグインは `META-INF/maven/plugin.xml` に groupId・version を埋め込むため、ビルド前に pom の groupId を JitPack の groupId に、`versions:set` で version をタグ名に置き換える（`jitpack-build.sh`。統合テストの pom は対象外）。プラグインの `extraArtifact` は `${project.groupId}` を使う。
 - JitPack ではテストを実行しない（`install -DskipTests`。統合テストも省略される）。リリース前に手元で `mvn verify` を実行する。
@@ -274,4 +275,14 @@
 - 列幅の計算には、セルの中の Markdown の文字も含める。
 - `</table>` がないまま親の終わりに達した場合は、そこまでを表として出力し、警告する。
 - 対象は表だけ。`<details>` や `<div>` の中の Markdown は従来どおり（開始と終了の HTML ブロックを別々に処理し、間の Markdown はそのまま出力するので、結果は同じになる）。
+
+## D-046 Maven Central だけで公開する（決定。D-040 を廃止）
+
+- JitPack をやめ、ライブラリ・Maven プラグインは Maven Central だけで公開する。座標は `io.github.naofum.md2doc4j`（namespace `io.github.naofum` は確認済み）。JitPack では groupId が `com.github.naofum.md2doc4j` に変わり、座標が 2 種類になるため。
+- `jitpack.yml` と `jitpack-build.sh` を削除する。既存のタグ（`0.1.0`〜`0.3.0`）の JitPack の成果物は残る。
+- Central の最初の版は `0.3.1`。タグ `0.3.0` は JitPack 用の設定のコミットを指しているため打ち直さず、タグとソースを 1 対 1 に保つ。
+- 親 pom の `release` プロファイルで、`maven-gpg-plugin`（3.2.8）で署名し、`central-publishing-maven-plugin`（0.12.0）で全モジュールを 1 つの deployment にまとめてアップロードする。自動では公開しない（`autoPublish=false`。Central Portal で確認してから Publish）。認証は settings.xml の server `central`（ユーザートークン）。
+- pom の version は通常 `-SNAPSHOT`。リリース時に `versions:set` でリリース版にして `mvn -P release deploy` し、コミット・タグの後に次の SNAPSHOT にする（docs/RELEASE.md）。
+- CLI の中身をすべて含む jar（`-all.jar`、約 75 MB）と配布 zip（約 65 MB）は Maven の成果物として添付しない（shade の `outputFile`、assembly の `attach=false`）。他のライブラリを丸ごと含むため Central にはふさわしくなく、zip は GitHub Releases で配布する。`md2doc4j-cli` の jar（CLI のクラスだけ）は Central に上げる。
+- Maven Wrapper（3.9.11）は残す（`central-publishing-maven-plugin` は Maven 4 では動かない）。
 

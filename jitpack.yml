@@ -1,6 +1,0 @@
-# JitPack の設定（https://jitpack.io/#naofum/md2doc4j）
-# mermaid-graaljs モジュールは Java 21 でビルドする（他のモジュールは Java 17 向けに出力する）
-jdk:
-  - openjdk21
-install:
-  - sh ./jitpack-build.sh

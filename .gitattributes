@@ -1,4 +1,4 @@
-# 改行コード: Linux（JitPack など）で実行するスクリプトは LF、Windows のスクリプトは CRLF
+# 改行コード: Linux（CI など）で実行するスクリプトは LF、Windows のスクリプトは CRLF
 * text=auto
 mvnw text eol=lf
 *.sh text eol=lf

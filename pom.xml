@@ -6,7 +6,7 @@
 
     <groupId>io.github.naofum.md2doc4j</groupId>
     <artifactId>md2doc4j-parent</artifactId>
-    <version>0.3.0-SNAPSHOT</version>
+    <version>0.3.1-SNAPSHOT</version>
     <packaging>pom</packaging>
 
     <name>md2doc4j</name>
@@ -303,7 +303,7 @@
             </plugins>
         </pluginManagement>
         <plugins>
-            <!-- ソース・Javadoc の jar（JitPack・Maven Central で配布する） -->
+            <!-- ソース・Javadoc の jar（Maven Central の要件） -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-source-plugin</artifactId>
@@ -353,7 +353,6 @@
                                 <include>src/main/dist/bin/*</include>
                                 <include>js-bundle/*.mjs</include>
                                 <include>src/it/**/*.groovy</include>
-                                <include>jitpack-build.sh</include>
                             </includes>
                         </licenseSet>
                     </licenseSets>
@@ -378,4 +377,42 @@
             </plugin>
         </plugins>
     </build>
+
+    <profiles>
+        <!-- Maven Central への公開（D-046）: mvn -P release deploy。署名に gpg、認証に settings.xml の server "central" を使う -->
+        <profile>
+            <id>release</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-gpg-plugin</artifactId>
+                        <version>3.2.8</version>
+                        <executions>
+                            <execution>
+                                <id>sign-artifacts</id>
+                                <phase>verify</phase>
+                                <goals>
+                                    <goal>sign</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <plugin>
+                        <groupId>org.sonatype.central</groupId>
+                        <artifactId>central-publishing-maven-plugin</artifactId>
+                        <version>0.12.0</version>
+                        <extensions>true</extensions>
+                        <configuration>
+                            <publishingServerId>central</publishingServerId>
+                            <!-- 検証後、Central Portal の画面で内容を確認してから Publish する -->
+                            <autoPublish>false</autoPublish>
+                            <waitUntil>validated</waitUntil>
+                            <deploymentName>md2doc4j ${project.version}</deploymentName>
+                        </configuration>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
 </project>

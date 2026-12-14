@@ -10,7 +10,7 @@
 - [x] 各モジュールの雛形（core / mermaid-cli / mermaid-graaljs / cli / maven-plugin）と `mvn verify` の成功
 - [x] POI が出す「Log4j API could not find a logging provider」の解消（`log4j-to-slf4j` を CLI・Maven プラグイン・テストに追加）
 - [x] ソースのライセンスヘッダー（`license-header.txt`、`mvn license:format` / `mvn verify` で検査）
-- [ ] Git リポジトリ初期化、GitHub (`naofum/md2doc4j`) へ公開
+- [x] Git リポジトリ初期化、GitHub (`naofum/md2doc4j`) へ公開
 - [ ] CI（GitHub Actions: JDK 17 / 21 でビルド・テスト）
 - [ ] 依存ライセンスチェックの導入
 
@@ -118,7 +118,7 @@
 - [ ] Ditaa・ELK は ASL 版では使えない（必要なら GPL 版を外部で使う方式を検討）
 - [ ] dot と Smetana の見た目の差の確認（複雑なクラス図など）
 
-## リリース（JitPack → Maven Central）
+## リリース（Maven Central。JitPack は 0.3.0 まで）
 
 - [x] Maven Wrapper 3.9.11（`mvnw` / `mvnw.cmd` / `.mvn/wrapper`）を同梱
 - [x] JitPack 対応（`jitpack.yml`、`jitpack-build.sh`: groupId を `com.github.naofum.md2doc4j` に、version をタグ名に書き換えて `mvnw install -DskipTests`）
@@ -126,7 +126,11 @@
 - [x] CLI の `--version` をマニフェストの `Implementation-Version` から表示
 - [x] `.gitattributes`（`mvnw`・`*.sh` は LF、`*.cmd` は CRLF）、ライセンスヘッダーの検査に `*.sh` と統合テストの `*.groovy` を追加
 - [x] Linux（WSL Ubuntu、JDK 21、Maven 3.9.11）で JitPack と同じ条件のビルド（47 秒、16 jar）と、JitPack 座標でのライブラリ・Maven プラグイン・CLI の動作確認（Mermaid の PNG + SVG を含む）
-- [ ] GitHub にリポジトリ `naofum/md2doc4j` を作成して push し、タグ `0.3.0` を JitPack でビルド
+- [x] GitHub にリポジトリ `naofum/md2doc4j` を作成して push し、タグを JitPack でビルド（`0.1.0`・`0.2.0`・`0.3.0` すべて成功）
 - [ ] GitHub Release に CLI の配布 zip を添付
-- [ ] GitHub Actions で `mvn verify`（タグ push 時はリリースも）※ワークフロー `.github/workflows/build.yml` は追加済み（未実行）
-- [ ] Maven Central: namespace `io.github.naofum` の確認、GPG 署名、リリース用プロファイル、配布（[RELEASE.md](RELEASE.md)）
+- [ ] GitHub Actions で `mvn verify` ※ワークフロー `.github/workflows/build.yml` は追加済み（未実行）
+- [x] JitPack をやめて Maven Central だけで公開する（D-046）: `jitpack.yml`・`jitpack-build.sh` を削除、次の版は `0.3.1`
+- [x] Maven Central: namespace `io.github.naofum` の確認、GPG 公開鍵の登録
+- [x] リリース用プロファイル `release`（GPG 署名、`central-publishing-maven-plugin`）。CLI の `-all.jar`・配布 zip は添付しない。署名なし・アップロードなしで bundle の中身（7 モジュール）を確認
+- [ ] `0.3.1` を Maven Central に公開（settings.xml のトークン、gpg のある環境で `mvn -P release deploy`。[RELEASE.md](RELEASE.md)）
+- [ ] jar に `META-INF/LICENSE`・`NOTICE` を入れる、`Automatic-Module-Name` を付ける（公開前に検討）

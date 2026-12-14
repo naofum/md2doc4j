@@ -6,38 +6,30 @@ Markdown（GitHub Flavored Markdown）を Word の `.docx` に変換する Java 
 
 ## 入手
 
-**JitPack**（GitHub のタグからビルドしたもの）を利用できます。Maven Central への公開は準備中です。
+Maven Central で公開します（最初の版は `0.3.1`。公開の準備中です）。
 
 ```xml
-<repositories>
-  <repository>
-    <id>jitpack.io</id>
-    <url>https://jitpack.io</url>
-  </repository>
-</repositories>
-
 <dependency>
-  <groupId>com.github.naofum.md2doc4j</groupId>
+  <groupId>io.github.naofum.md2doc4j</groupId>
   <artifactId>md2doc4j-core</artifactId>
-  <version>0.3.0</version>   <!-- タグ、コミットのハッシュ、master-SNAPSHOT -->
+  <version>0.3.1</version>
 </dependency>
 <!-- Mermaid を Java 内で描画する場合（Java 21 以降） -->
 <dependency>
-  <groupId>com.github.naofum.md2doc4j</groupId>
+  <groupId>io.github.naofum.md2doc4j</groupId>
   <artifactId>md2doc4j-mermaid-graaljs</artifactId>
-  <version>0.3.0</version>
+  <version>0.3.1</version>
 </dependency>
 <!-- PlantUML を描画する場合（Java 17 以降。PlantUML の Apache-2.0 版 plantuml-asl も入る） -->
 <dependency>
-  <groupId>com.github.naofum.md2doc4j</groupId>
+  <groupId>io.github.naofum.md2doc4j</groupId>
   <artifactId>md2doc4j-plantuml</artifactId>
-  <version>0.3.0</version>
+  <version>0.3.1</version>
 </dependency>
 ```
 
-- JitPack のマルチモジュールでは groupId が `com.github.ユーザー名.リポジトリ名` になります（Maven プラグインも同じ groupId です）。
-- JitPack はタグをビルドするときに、pom の groupId と version を JitPack の座標に書き換えます（`jitpack.yml` と `jitpack-build.sh`）。手元で `mvn install` する場合は `io.github.naofum.md2doc4j` のままです。
-- CLI の配布 zip は GitHub Releases に添付します（`mvn package` で `md2doc4j-cli/target/md2doc4j-cli-<version>-dist.zip` ができます）。
+- CLI の配布 zip は GitHub Releases に添付します（`mvn package` で `md2doc4j-cli/target/md2doc4j-cli-<version>-dist.zip` ができます）。Maven Central には置きません。
+- 以前のタグ（`0.1.0`〜`0.3.0`）は JitPack（`com.github.naofum.md2doc4j`）で配布していましたが、`0.3.1` 以降は Maven Central だけで公開します。
 
 ## 特長
 
@@ -130,9 +122,9 @@ Md2Docx.builder()
 
 ```xml
 <plugin>
-  <groupId>com.github.naofum.md2doc4j</groupId>
+  <groupId>io.github.naofum.md2doc4j</groupId>
   <artifactId>md2doc4j-maven-plugin</artifactId>
-  <version>0.3.0</version>
+  <version>0.3.1</version>
   <executions>
     <execution>
       <goals><goal>convert</goal></goals>
@@ -146,14 +138,14 @@ Md2Docx.builder()
   <!-- Mermaid を Java 内で描画する場合（Maven を Java 21 以降で実行）、PlantUML を描画する場合 -->
   <dependencies>
     <dependency>
-      <groupId>com.github.naofum.md2doc4j</groupId>
+      <groupId>io.github.naofum.md2doc4j</groupId>
       <artifactId>md2doc4j-mermaid-graaljs</artifactId>
-      <version>0.3.0</version>
+      <version>0.3.1</version>
     </dependency>
     <dependency>
-      <groupId>com.github.naofum.md2doc4j</groupId>
+      <groupId>io.github.naofum.md2doc4j</groupId>
       <artifactId>md2doc4j-plantuml</artifactId>
-      <version>0.3.0</version>
+      <version>0.3.1</version>
     </dependency>
   </dependencies>
 </plugin>
@@ -202,7 +194,7 @@ mvn verify        # または ./mvnw verify
 - [docs/TODO.md](docs/TODO.md) タスク一覧
 - [docs/SPIKE-MERMAID.md](docs/SPIKE-MERMAID.md) フェーズ0: Mermaid の Java 内描画の検証結果
 - [docs/PERFORMANCE.md](docs/PERFORMANCE.md) Mermaid 描画の速度と改善内容
-- [docs/RELEASE.md](docs/RELEASE.md) リリース手順（JitPack・Maven Central）
+- [docs/RELEASE.md](docs/RELEASE.md) リリース手順（Maven Central）
 
 ## ライセンス
 

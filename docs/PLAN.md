@@ -46,7 +46,7 @@ Markdown（GitHub Flavored Markdown）を Word の `.docx` に変換する Java 
 | **3. Mermaid** ✅ | GraalJS 描画モジュール（PNG + SVG 埋め込み）、キャッシュ、タイムアウト、失敗時はコード表示へフォールバック。mmdc（mermaid-cli）による差し替え実装 | 主要な図（flowchart, sequence, class, state, er, gantt, pie）が埋め込まれる |
 | **4. dotx + Maven プラグイン** ✅ | `.dotx` テンプレート読込（Content-Type 変換）。Maven プラグイン `md2doc4j:convert`（複数ファイル一括） | `mvn md2doc4j:convert` で docs 配下を一括変換できる |
 | **5. テンプレートなしの体裁指定** ✅ | YAML による体裁指定、目次（TOC フィールド）、Front Matter → 文書プロパティ | テンプレートなしで社内文書風の体裁を指定できる |
-| **リリース** | Git タグ + JitPack（マルチモジュール、Maven プラグイン、CLI の zip）。Maven Central は準備中 | タグを push すると `com.github.naofum.md2doc4j` の座標でライブラリ・プラグイン・CLI を配布できる（[RELEASE.md](RELEASE.md)） |
+| **リリース** | Maven Central（マルチモジュール、Maven プラグイン）と GitHub Releases（CLI の zip）。`0.3.0` までは JitPack | `io.github.naofum.md2doc4j` の座標でライブラリ・プラグインを、GitHub Releases で CLI を配布できる（[RELEASE.md](RELEASE.md)） |
 
 ## 5. 主なリスクと対策
 
