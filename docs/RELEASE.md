@@ -34,7 +34,7 @@
    </settings>
    ```
 
-4. リリースする環境に `gpg` を入れ、`gpg --list-secret-keys` で鍵があることを確認する。鍵が複数ある場合は `-Dgpg.keyname=<鍵 ID>` を指定する。パスフレーズは gpg-agent が尋ねる（CI などでは環境変数 `MAVEN_GPG_PASSPHRASE`）。
+4. リリースする環境に `gpg` を入れ、`gpg --list-secret-keys` で鍵があることを確認する。鍵が複数ある場合は `-Dgpg.keyname=<鍵 ID>` を指定する。パスフレーズの渡し方は「2. リリース」の手順 3 を参照。
 
 ## 2. リリース
 
@@ -49,9 +49,24 @@
 
 3. テストを含めてビルドし、署名して Central Portal にアップロードする。
 
-   ```
-   mvn -B -P release clean deploy
-   ```
+   `maven-gpg-plugin`（3.2 以降）は、Maven をバッチモード（`-B`）で実行すると gpg に `--batch --pinentry-mode error` を渡すため、パスフレーズの入力画面が出ず `gpg: signing failed: No pinentry` で失敗する。次のどちらかでパスフレーズを渡す。
+
+   - 環境変数 `MAVEN_GPG_PASSPHRASE` で渡す（gpg には `--pinentry-mode loopback` で渡される）。PowerShell の例:
+
+     ```
+     $env:MAVEN_GPG_PASSPHRASE = [Net.NetworkCredential]::new('', (Read-Host -AsSecureString 'GPG passphrase')).Password
+     mvn -B -P release clean deploy
+     Remove-Item Env:MAVEN_GPG_PASSPHRASE
+     ```
+
+   - 先に gpg-agent にパスフレーズを覚えさせてから実行する（入力画面が出る。既定では最後の利用から 10 分間有効）。
+
+     ```
+     echo test | gpg --clearsign | Out-Null
+     mvn -B -P release clean deploy
+     ```
+
+   `-B` を付けずに実行すると、最初の署名のときに gpg の入力画面が出る（以降は gpg-agent が覚えている）。
 
    - `release` プロファイル（親 pom）は、`maven-gpg-plugin` で署名し、`central-publishing-maven-plugin` で全モジュールを 1 つの deployment にまとめてアップロードする。
    - アップロード後、Central の検証（`validated`）まで待つ。自動では公開しない（`autoPublish=false`）。
