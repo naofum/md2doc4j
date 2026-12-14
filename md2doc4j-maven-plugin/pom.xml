@@ -7,13 +7,17 @@
     <parent>
         <groupId>io.github.naofum.md2doc4j</groupId>
         <artifactId>md2doc4j-parent</artifactId>
-        <version>0.3.1</version>
+        <version>0.3.2-SNAPSHOT</version>
     </parent>
 
     <artifactId>md2doc4j-maven-plugin</artifactId>
     <packaging>maven-plugin</packaging>
     <name>md2doc4j-maven-plugin</name>
     <description>Maven plugin to convert Markdown files to Word docx with md2doc4j</description>
+
+    <properties>
+        <module.name>io.github.naofum.md2doc4j.maven</module.name>
+    </properties>
 
     <prerequisites>
         <maven>3.6.3</maven>

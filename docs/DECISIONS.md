@@ -286,3 +286,20 @@
 - CLI の中身をすべて含む jar（`-all.jar`、約 75 MB）と配布 zip（約 65 MB）は Maven の成果物として添付しない（shade の `outputFile`、assembly の `attach=false`）。他のライブラリを丸ごと含むため Central にはふさわしくなく、zip は GitHub Releases で配布する。`md2doc4j-cli` の jar（CLI のクラスだけ）は Central に上げる。
 - Maven Wrapper（3.9.11）は残す（`central-publishing-maven-plugin` は Maven 4 では動かない）。
 
+## D-047 jar の LICENSE・NOTICE と Automatic-Module-Name（決定）
+
+- すべての jar（本体・sources）の `META-INF/` に、リポジトリ直下の `LICENSE` と `NOTICE` を入れる（親 pom の `<resources>` で `${maven.multiModuleProjectDirectory}` から取り込む。`src/main/resources` は従来どおり）。
+- 各 jar のマニフェストに `Automatic-Module-Name` を付ける。名前はモジュールの最上位のパッケージに合わせる（各モジュールの pom の `module.name`）。公開後は変えない。
+
+  | モジュール | Automatic-Module-Name |
+  |---|---|
+  | md2doc4j-core | `io.github.naofum.md2doc4j` |
+  | md2doc4j-mermaid-cli | `io.github.naofum.md2doc4j.mermaid.cli` |
+  | md2doc4j-mermaid-graaljs | `io.github.naofum.md2doc4j.mermaid.graaljs` |
+  | md2doc4j-plantuml | `io.github.naofum.md2doc4j.plantuml` |
+  | md2doc4j-cli | `io.github.naofum.md2doc4j.cli` |
+  | md2doc4j-maven-plugin | `io.github.naofum.md2doc4j.maven` |
+
+- モジュール間でパッケージは重ならない（分割パッケージなし）。`module-info.java` は書かない（依存の POI・GraalJS などのモジュール対応に左右されないため）。
+- `Automatic-Module-Name` があると maven-javadoc-plugin がモジュールパスで javadoc を作ろうとし、GraalJS の pom 形式の依存（`js-community`）で失敗するため、`legacyMode`（クラスパス）で作る。
+

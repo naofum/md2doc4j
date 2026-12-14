@@ -7,12 +7,16 @@
     <parent>
         <groupId>io.github.naofum.md2doc4j</groupId>
         <artifactId>md2doc4j-parent</artifactId>
-        <version>0.3.1</version>
+        <version>0.3.2-SNAPSHOT</version>
     </parent>
 
     <artifactId>md2doc4j-mermaid-cli</artifactId>
     <name>md2doc4j-mermaid-cli</name>
     <description>Mermaid diagram renderer for md2doc4j using mermaid-cli (mmdc)</description>
+
+    <properties>
+        <module.name>io.github.naofum.md2doc4j.mermaid.cli</module.name>
+    </properties>
 
     <dependencies>
         <dependency>

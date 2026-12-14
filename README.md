@@ -6,7 +6,9 @@ Markdown（GitHub Flavored Markdown）を Word の `.docx` に変換する Java 
 
 ## 入手
 
-Maven Central で公開します（最初の版は `0.3.1`。公開の準備中です）。
+[![Maven Central](https://img.shields.io/maven-central/v/io.github.naofum.md2doc4j/md2doc4j-core)](https://central.sonatype.com/namespace/io.github.naofum.md2doc4j)
+
+Maven Central で公開しています。
 
 ```xml
 <dependency>

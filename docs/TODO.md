@@ -11,7 +11,7 @@
 - [x] POI が出す「Log4j API could not find a logging provider」の解消（`log4j-to-slf4j` を CLI・Maven プラグイン・テストに追加）
 - [x] ソースのライセンスヘッダー（`license-header.txt`、`mvn license:format` / `mvn verify` で検査）
 - [x] Git リポジトリ初期化、GitHub (`naofum/md2doc4j`) へ公開
-- [ ] CI（GitHub Actions: JDK 17 / 21 でビルド・テスト）
+- [x] CI（GitHub Actions: JDK 21 でビルド・テスト、JDK 17 で CLI の動作確認）
 - [ ] 依存ライセンスチェックの導入
 
 ## フェーズ0: スパイク（Mermaid の Java 内描画）✅ 完了 → [SPIKE-MERMAID.md](SPIKE-MERMAID.md)
@@ -127,10 +127,10 @@
 - [x] `.gitattributes`（`mvnw`・`*.sh` は LF、`*.cmd` は CRLF）、ライセンスヘッダーの検査に `*.sh` と統合テストの `*.groovy` を追加
 - [x] Linux（WSL Ubuntu、JDK 21、Maven 3.9.11）で JitPack と同じ条件のビルド（47 秒、16 jar）と、JitPack 座標でのライブラリ・Maven プラグイン・CLI の動作確認（Mermaid の PNG + SVG を含む）
 - [x] GitHub にリポジトリ `naofum/md2doc4j` を作成して push し、タグを JitPack でビルド（`0.1.0`・`0.2.0`・`0.3.0` すべて成功）
-- [ ] GitHub Release に CLI の配布 zip を添付
-- [ ] GitHub Actions で `mvn verify` ※ワークフロー `.github/workflows/build.yml` は追加済み（未実行）
+- [x] GitHub Release に CLI の配布 zip を添付（`0.3.1`: `md2doc4j-cli-0.3.1-dist.zip`）
+- [x] GitHub Actions で `mvn verify`（`.github/workflows/build.yml`。`main` とタグ `0.3.1` で成功）
 - [x] JitPack をやめて Maven Central だけで公開する（D-046）: `jitpack.yml`・`jitpack-build.sh` を削除、次の版は `0.3.1`
 - [x] Maven Central: namespace `io.github.naofum` の確認、GPG 公開鍵の登録
 - [x] リリース用プロファイル `release`（GPG 署名、`central-publishing-maven-plugin`）。CLI の `-all.jar`・配布 zip は添付しない。署名なし・アップロードなしで bundle の中身（7 モジュール）を確認
-- [ ] `0.3.1` を Maven Central に公開（settings.xml のトークン、gpg のある環境で `mvn -P release deploy`。[RELEASE.md](RELEASE.md)）
-- [ ] jar に `META-INF/LICENSE`・`NOTICE` を入れる、`Automatic-Module-Name` を付ける（公開前に検討）
+- [x] `0.3.1` を Maven Central に公開（7 モジュール。空のローカルリポジトリで Central から Maven プラグイン + `md2doc4j-mermaid-graaljs` を取得し、PNG + SVG 入りの docx ができることを確認）。次の開発版は `0.3.2-SNAPSHOT`
+- [x] jar に `META-INF/LICENSE`・`NOTICE` を入れる、`Automatic-Module-Name` を付ける（D-047。`0.3.2` から）

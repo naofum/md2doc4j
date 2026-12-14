@@ -7,12 +7,16 @@
     <parent>
         <groupId>io.github.naofum.md2doc4j</groupId>
         <artifactId>md2doc4j-parent</artifactId>
-        <version>0.3.1</version>
+        <version>0.3.2-SNAPSHOT</version>
     </parent>
 
     <artifactId>md2doc4j-plantuml</artifactId>
     <name>md2doc4j-plantuml</name>
     <description>PlantUML diagram renderer for md2doc4j using the Apache-2.0 edition of PlantUML (plantuml-asl)</description>
+
+    <properties>
+        <module.name>io.github.naofum.md2doc4j.plantuml</module.name>
+    </properties>
 
     <dependencies>
         <dependency>

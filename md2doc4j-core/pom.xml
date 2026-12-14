@@ -7,12 +7,16 @@
     <parent>
         <groupId>io.github.naofum.md2doc4j</groupId>
         <artifactId>md2doc4j-parent</artifactId>
-        <version>0.3.1</version>
+        <version>0.3.2-SNAPSHOT</version>
     </parent>
 
     <artifactId>md2doc4j-core</artifactId>
     <name>md2doc4j-core</name>
     <description>Markdown (GFM) to Word docx conversion library</description>
+
+    <properties>
+        <module.name>io.github.naofum.md2doc4j</module.name>
+    </properties>
 
     <dependencies>
         <dependency>

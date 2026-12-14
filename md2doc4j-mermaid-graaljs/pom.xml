@@ -7,7 +7,7 @@
     <parent>
         <groupId>io.github.naofum.md2doc4j</groupId>
         <artifactId>md2doc4j-parent</artifactId>
-        <version>0.3.1</version>
+        <version>0.3.2-SNAPSHOT</version>
     </parent>
 
     <artifactId>md2doc4j-mermaid-graaljs</artifactId>
@@ -15,6 +15,7 @@
     <description>Mermaid diagram renderer for md2doc4j running mermaid.js on GraalJS (pure Java, no Node.js)</description>
 
     <properties>
+        <module.name>io.github.naofum.md2doc4j.mermaid.graaljs</module.name>
         <!-- GraalJS (Polyglot 25.x) は JDK 21 以降が必要（DECISIONS.md D-004） -->
         <maven.compiler.release>21</maven.compiler.release>
     </properties>

@@ -6,7 +6,7 @@
 
     <groupId>io.github.naofum.md2doc4j</groupId>
     <artifactId>md2doc4j-parent</artifactId>
-    <version>0.3.1</version>
+    <version>0.3.2-SNAPSHOT</version>
     <packaging>pom</packaging>
 
     <name>md2doc4j</name>
@@ -240,6 +240,20 @@
     </dependencies>
 
     <build>
+        <resources>
+            <resource>
+                <directory>src/main/resources</directory>
+            </resource>
+            <!-- jar の META-INF に LICENSE・NOTICE を入れる（D-047） -->
+            <resource>
+                <directory>${maven.multiModuleProjectDirectory}</directory>
+                <targetPath>META-INF</targetPath>
+                <includes>
+                    <include>LICENSE</include>
+                    <include>NOTICE</include>
+                </includes>
+            </resource>
+        </resources>
         <pluginManagement>
             <plugins>
                 <plugin>
@@ -267,6 +281,10 @@
                             <manifest>
                                 <addDefaultImplementationEntries>true</addDefaultImplementationEntries>
                             </manifest>
+                            <manifestEntries>
+                                <!-- 各モジュールの pom で指定する（D-047） -->
+                                <Automatic-Module-Name>${module.name}</Automatic-Module-Name>
+                            </manifestEntries>
                         </archive>
                     </configuration>
                 </plugin>
@@ -327,6 +345,8 @@
                     <charset>UTF-8</charset>
                     <locale>ja</locale>
                     <excludePackageNames>*.internal:*.internal.*</excludePackageNames>
+                    <!-- Automatic-Module-Name があってもクラスパスで生成する（GraalJS の pom 形式の依存をモジュールパスに置けないため） -->
+                    <legacyMode>true</legacyMode>
                 </configuration>
                 <executions>
                     <execution>

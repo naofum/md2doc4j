@@ -7,12 +7,16 @@
     <parent>
         <groupId>io.github.naofum.md2doc4j</groupId>
         <artifactId>md2doc4j-parent</artifactId>
-        <version>0.3.1</version>
+        <version>0.3.2-SNAPSHOT</version>
     </parent>
 
     <artifactId>md2doc4j-cli</artifactId>
     <name>md2doc4j-cli</name>
     <description>Command line interface for md2doc4j</description>
+
+    <properties>
+        <module.name>io.github.naofum.md2doc4j.cli</module.name>
+    </properties>
 
     <dependencies>
         <dependency>
