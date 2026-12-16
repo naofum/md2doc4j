@@ -134,3 +134,4 @@
 - [x] リリース用プロファイル `release`（GPG 署名、`central-publishing-maven-plugin`）。CLI の `-all.jar`・配布 zip は添付しない。署名なし・アップロードなしで bundle の中身（7 モジュール）を確認
 - [x] `0.3.1` を Maven Central に公開（7 モジュール。空のローカルリポジトリで Central から Maven プラグイン + `md2doc4j-mermaid-graaljs` を取得し、PNG + SVG 入りの docx ができることを確認）。次の開発版は `0.3.2-SNAPSHOT`
 - [x] jar に `META-INF/LICENSE`・`NOTICE` を入れる、`Automatic-Module-Name` を付ける（D-047。`0.3.2` から）
+- [x] commons-codec 1.23.0 を md2doc4j-core の直接の依存にする（mvnrepository の CVE-2026-119078 の表示への対応。D-048。`0.3.2` から）

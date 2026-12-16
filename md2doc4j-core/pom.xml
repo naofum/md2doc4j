@@ -62,6 +62,11 @@
             <groupId>org.apache.poi</groupId>
             <artifactId>poi-ooxml-full</artifactId>
         </dependency>
+        <!-- commons-compress 1.28.0（POI 経由）が指定する 1.19.0 ではなく 1.23.0 に決める（CVE-2026-119078。D-048） -->
+        <dependency>
+            <groupId>commons-codec</groupId>
+            <artifactId>commons-codec</artifactId>
+        </dependency>
         <dependency>
             <groupId>org.snakeyaml</groupId>
             <artifactId>snakeyaml-engine</artifactId>

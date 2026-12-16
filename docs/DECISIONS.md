@@ -303,3 +303,9 @@
 - モジュール間でパッケージは重ならない（分割パッケージなし）。`module-info.java` は書かない（依存の POI・GraalJS などのモジュール対応に左右されないため）。
 - `Automatic-Module-Name` があると maven-javadoc-plugin がモジュールパスで javadoc を作ろうとし、GraalJS の pom 形式の依存（`js-community`）で失敗するため、`legacyMode`（クラスパス）で作る。
 
+## D-048 commons-codec を直接の依存にする（決定）
+
+- POI 6.0.0 の依存には commons-codec への経路が 2 つあり、深さが同じ（`poi-ooxml → poi → commons-codec 1.23.0` と `poi-ooxml → commons-compress 1.28.0 → commons-codec 1.19.0`）。Maven は先に宣言された `poi` の 1.23.0 を選ぶが、mvnrepository などの解析では 1.19.0 と判定され、CVE-2026-119078（1.16.0 以上 1.23.0 未満）の警告が出る。
+- md2doc4j-core で commons-codec（親 pom の `commons-codec.version`、1.23.0）を直接の依存にし、どの解決方法でも 1.23.0 に決まるようにする（xlsx2pdf4j と同じ対応）。
+- md2doc4j・POI は CVE の対象の Blake3 を使わないため実害はない。POI が 1.23.0 以降を指定する版に上がったら、この依存は外してよい。
+
