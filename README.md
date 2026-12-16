@@ -14,19 +14,19 @@ Maven Central で公開しています。
 <dependency>
   <groupId>io.github.naofum.md2doc4j</groupId>
   <artifactId>md2doc4j-core</artifactId>
-  <version>0.3.1</version>
+  <version>0.3.2</version>
 </dependency>
 <!-- Mermaid を Java 内で描画する場合（Java 21 以降） -->
 <dependency>
   <groupId>io.github.naofum.md2doc4j</groupId>
   <artifactId>md2doc4j-mermaid-graaljs</artifactId>
-  <version>0.3.1</version>
+  <version>0.3.2</version>
 </dependency>
 <!-- PlantUML を描画する場合（Java 17 以降。PlantUML の Apache-2.0 版 plantuml-asl も入る） -->
 <dependency>
   <groupId>io.github.naofum.md2doc4j</groupId>
   <artifactId>md2doc4j-plantuml</artifactId>
-  <version>0.3.1</version>
+  <version>0.3.2</version>
 </dependency>
 ```
 
@@ -126,7 +126,7 @@ Md2Docx.builder()
 <plugin>
   <groupId>io.github.naofum.md2doc4j</groupId>
   <artifactId>md2doc4j-maven-plugin</artifactId>
-  <version>0.3.1</version>
+  <version>0.3.2</version>
   <executions>
     <execution>
       <goals><goal>convert</goal></goals>
@@ -142,12 +142,12 @@ Md2Docx.builder()
     <dependency>
       <groupId>io.github.naofum.md2doc4j</groupId>
       <artifactId>md2doc4j-mermaid-graaljs</artifactId>
-      <version>0.3.1</version>
+      <version>0.3.2</version>
     </dependency>
     <dependency>
       <groupId>io.github.naofum.md2doc4j</groupId>
       <artifactId>md2doc4j-plantuml</artifactId>
-      <version>0.3.1</version>
+      <version>0.3.2</version>
     </dependency>
   </dependencies>
 </plugin>
