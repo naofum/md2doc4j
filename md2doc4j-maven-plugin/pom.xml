@@ -7,7 +7,7 @@
     <parent>
         <groupId>io.github.naofum.md2doc4j</groupId>
         <artifactId>md2doc4j-parent</artifactId>
-        <version>0.3.2</version>
+        <version>0.3.3-SNAPSHOT</version>
     </parent>
 
     <artifactId>md2doc4j-maven-plugin</artifactId>
