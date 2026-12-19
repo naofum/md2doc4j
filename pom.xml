@@ -61,7 +61,7 @@
         <maven.version>3.9.11</maven.version>
         <maven-plugin-tools.version>3.16.0</maven-plugin-tools.version>
         <junit.version>5.13.4</junit.version>
-        <assertj.version>3.27.6</assertj.version>
+        <assertj.version>3.27.7</assertj.version>
     </properties>
 
     <dependencyManagement>
