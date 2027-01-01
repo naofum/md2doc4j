@@ -315,3 +315,11 @@
 - POI 6.0.0 の commons-compress 1.28.0 が commons-lang3 3.18.0 を指定している。3.18.0 は CVE-2026-159123（LocaleUtils の DoS。3.21.0 で修正）、CVE-2026-159125（DurationFormatUtils.formatPeriod の DoS。3.21.0 で修正）、CVE-2026-159126（ExceptionUtils.getRootCauseStackTrace のインジェクション。3.22.0 で修正）の対象。
 - md2doc4j-core で commons-lang3 3.22.0（親 pom の `commons-lang3.version`）を直接の依存にし、すべての 3 件を修正した版に決まるようにする（D-048 の commons-codec と同じ対応）。
 - POI が 3.22.0 以降を指定する版に上がったら、この依存は外してよい。
+
+## D-050 Mermaid バンドルの domutils を修正済みにする（決定）
+
+- Dependabot が、`md2doc4j-mermaid-graaljs/js-bundle/package-lock.json` の domutils 3.2.2 について CVE（GHSA-42h4-gpjh-8xhf ほか 5 件、4.0.2 以下が対象）を警告した。
+- 原因は `linkedom 0.18.15 → htmlparser2 10.1.0 → domutils 3.2.2`。`css-select` 側は domutils 4.1.2 を使っている。
+- `package.json` の `overrides` で `htmlparser2` を 12.0.0（domutils ^4.0.2 → 4.1.2）に固定し、`npm install` と `npm run bundle` でバンドルを作り直す。htmlparser2 12 は linkedom が使う `Parser` と `DomUtils` の再エクスポートを持ち、`linkedom` の動作に問題はない（`vm-test.mjs` と GraalJS のテストで確認）。
+- `npm audit --omit=dev` は 0 件になる。`shim.js` は 304 KB → 206 KB に小さくなった。
+- `licenses.mjs` が出力する `THIRD-PARTY-NOTICES.txt` の説明文が、実際のバンドル構成（splitting 前の `mermaid-bundle.js`）のままになっていたので、現在の構成（`mermaid/mermaid-bundle.mjs`・`mermaid/shim.js`・`mermaid/chunks/*.mjs`）に合わせて直した。

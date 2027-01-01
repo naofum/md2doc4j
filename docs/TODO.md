@@ -136,3 +136,4 @@
 - [x] jar に `META-INF/LICENSE`・`NOTICE` を入れる、`Automatic-Module-Name` を付ける（D-047。`0.3.2` から）
 - [x] commons-codec 1.23.0 を md2doc4j-core の直接の依存にする（mvnrepository の CVE-2026-119078 の表示への対応。D-048。`0.3.2` から）
 - [x] commons-lang3 3.22.0 を md2doc4j-core の直接の依存にする（CVE-2026-159123・159125・159126 への対応。D-049。`0.3.3` から）
+- [x] Mermaid バンドルの domutils の脆弱性（npm、Dependabot）: `overrides` で htmlparser2 12.0.0 にし、domutils 4.1.2 に統一。バンドルを作り直し、`npm audit --omit=dev` 0 件・`vm-test.mjs`・`mvn verify` を確認（D-050。`0.3.4` から）

@@ -34,7 +34,8 @@ export function collectLicenses(metafile, outFile) {
   }
   const lines = [
     'md2doc4j-mermaid-graaljs bundles the following third-party JavaScript packages',
-    'in mermaid-bundle.js. Each package is distributed under its own license below.',
+    '(mermaid/mermaid-bundle.mjs, mermaid/shim.js and mermaid/chunks/*.mjs). Each',
+    'package is distributed under its own license below.',
     '',
   ];
   const problems = [];

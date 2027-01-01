@@ -13,5 +13,8 @@
   },
   "devDependencies": {
     "esbuild": "0.25.12"
+  },
+  "overrides": {
+    "htmlparser2": "12.0.0"
   }
 }
