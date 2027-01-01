@@ -309,3 +309,9 @@
 - md2doc4j-core で commons-codec（親 pom の `commons-codec.version`、1.23.0）を直接の依存にし、どの解決方法でも 1.23.0 に決まるようにする（xlsx2pdf4j と同じ対応）。
 - md2doc4j・POI は CVE の対象の Blake3 を使わないため実害はない。POI が 1.23.0 以降を指定する版に上がったら、この依存は外してよい。
 
+
+## D-049 commons-lang3 を直接の依存にする（決定）
+
+- POI 6.0.0 の commons-compress 1.28.0 が commons-lang3 3.18.0 を指定している。3.18.0 は CVE-2026-159123（LocaleUtils の DoS。3.21.0 で修正）、CVE-2026-159125（DurationFormatUtils.formatPeriod の DoS。3.21.0 で修正）、CVE-2026-159126（ExceptionUtils.getRootCauseStackTrace のインジェクション。3.22.0 で修正）の対象。
+- md2doc4j-core で commons-lang3 3.22.0（親 pom の `commons-lang3.version`）を直接の依存にし、すべての 3 件を修正した版に決まるようにする（D-048 の commons-codec と同じ対応）。
+- POI が 3.22.0 以降を指定する版に上がったら、この依存は外してよい。
